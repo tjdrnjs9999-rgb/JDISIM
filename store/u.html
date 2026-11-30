@@ -6,7 +6,7 @@
 <title>유심 등록 · JDISIM</title>
 <meta name="robots" content="noindex">
 <!-- 2026-11-27 로켓그로스 유심 등록 (사장님 "로켓그로스 간다"). QR = jdisim.co.kr/u?p=<상품코드 RG-…>
-     서버: jdisim-proxy /api/admin?fn=usimreg — 이름 암호화 저장·끝 4자리 매칭·유심 1장 1회·등록 기록(반품 분쟁 증빙).
+     서버: jdisim-proxy /api/admin?fn=usimreg — 이름 암호화 저장·끝 5자리 매칭·유심 1장 1회·등록 기록(반품 분쟁 증빙).
      손님 문구에 '충전' 금지(사장님) → '유심 등록'·'사용 준비'. -->
 <style>
 :root{--brand:#F1690D;--brand-700:#B04A06;--brand-50:#FFF4EC;--brand-100:#FFE4D1;--ink:#191F28;--g800:#333D4B;--g700:#4E5968;--g600:#6B7684;--g500:#8B95A1;--g400:#B0B8C1;--g300:#D1D6DB;--g200:#E5E8EB;--g100:#F2F4F6;--g50:#F9FAFB;
@@ -79,12 +79,12 @@ footer{padding:20px;border-top:1px solid var(--g100);font-size:12px;color:var(--
         <input id="nm" autocomplete="name" placeholder="택배 받으신 분 이름">
       </div>
       <div class="field">
-        <label for="l4">유심 번호 끝 4자리</label>
-        <input id="l4" class="pin" inputmode="numeric" maxlength="4" placeholder="····" autocomplete="off">
-        <div class="msg" id="l4msg">번호를 다시 확인해 주세요. 유심 카드에 적힌 긴 번호의 마지막 4자리예요.</div>
+        <label for="l4">유심 번호 끝 5자리</label>
+        <input id="l4" class="pin" inputmode="numeric" maxlength="5" placeholder="·····" autocomplete="off">
+        <div class="msg" id="l4msg">번호를 다시 확인해 주세요. 유심 카드에 적힌 긴 번호의 마지막 5자리예요.</div>
         <div class="sim">
-          <svg width="86" height="58" viewBox="0 0 86 58" aria-hidden="true"><rect x="1" y="1" width="84" height="56" rx="6" fill="#fff" stroke="#D1D6DB"/><rect x="8" y="12" width="20" height="16" rx="3" fill="#FFE4D1" stroke="#F1690D"/><text x="8" y="46" font-size="7.5" font-family="monospace" fill="#8B95A1">8985 0000 0000</text><rect x="62" y="38" width="20" height="12" rx="2" fill="none" stroke="#F1690D" stroke-width="1.5"/><text x="64" y="47" font-size="7.5" font-family="monospace" font-weight="700" fill="#F1690D">1234</text></svg>
-          <p>유심 카드(또는 카드가 끼워진 플라스틱 판)에 적힌 <b>긴 숫자의 마지막 4자리</b>를 입력해 주세요.</p>
+          <svg width="86" height="58" viewBox="0 0 86 58" aria-hidden="true"><rect x="1" y="1" width="84" height="56" rx="6" fill="#fff" stroke="#D1D6DB"/><rect x="8" y="12" width="20" height="16" rx="3" fill="#FFE4D1" stroke="#F1690D"/><text x="8" y="46" font-size="7.5" font-family="monospace" fill="#8B95A1">8985 0000 000</text><rect x="62" y="38" width="20" height="12" rx="2" fill="none" stroke="#F1690D" stroke-width="1.5"/><text x="59.5" y="47" font-size="7.5" font-family="monospace" font-weight="700" fill="#F1690D">01234</text></svg>
+          <p>유심 카드(또는 카드가 끼워진 플라스틱 판)에 적힌 <b>긴 숫자의 마지막 5자리</b>를 입력해 주세요.</p>
         </div>
       </div>
       <div class="field">
@@ -171,12 +171,12 @@ function init(){
     else show('sForm');
   }).catch(function(){ $('sBad').textContent = '연결이 원활하지 않아요. 잠시 후 다시 열어 주세요.'; show('sBad'); });
 }
-function chk(){ $('go').disabled = !($('nm').value.trim().length >= 2 && /^\d{4}$/.test($('l4').value) && $('dep').value && $('ag').checked); $('l4').classList.remove('err'); $('l4msg').style.display = 'none'; $('gomsg').style.display = 'none'; }
+function chk(){ $('go').disabled = !($('nm').value.trim().length >= 2 && /^\d{5}$/.test($('l4').value) && $('dep').value && $('ag').checked); $('l4').classList.remove('err'); $('l4msg').style.display = 'none'; $('gomsg').style.display = 'none'; }
 $('nm').oninput = chk; $('dep').onchange = chk; $('ag').onchange = chk;
-$('l4').oninput = function(){ $('l4').value = $('l4').value.replace(/\D/g, '').slice(0, 4); chk(); };
+$('l4').oninput = function(){ $('l4').value = $('l4').value.replace(/\D/g, '').slice(0, 5); chk(); };
 $('go').onclick = function(){
   var b = $('go'); b.disabled = true; b.textContent = '확인 중…';
-  fetch(API, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ reg: { p: P, name: $('nm').value.trim(), l4: $('l4').value, dep: $('dep').value, agree: $('ag').checked } }) })
+  fetch(API, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ reg: { p: P, name: $('nm').value.trim(), l5: $('l4').value, dep: $('dep').value, agree: $('ag').checked } }) })
   .then(function(r){ return r.json().then(function(j){ return { s: r.status, j: j }; }); })
   .then(function(x){
     b.textContent = '등록하기'; b.disabled = false;
