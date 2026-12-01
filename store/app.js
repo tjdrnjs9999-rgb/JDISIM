@@ -1770,7 +1770,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
 
     if (normalizedCountry.includes('러시아') && normalizedCarrier.trim() === 'vimpelcom(beeline)') {   // 12/1 러시아 로밍망만 — 2025-10 부터 외국 유심·이심 24시간 차단
-      list.push("<strong>도착 후 24시간 데이터 제한:</strong> 러시아 현지 정책상 해외 이심이 현지 통신망에 처음 연결된 뒤 24시간 동안 데이터가 안 될 수 있어요. 24시간이 지나면 자동으로 연결되니, 그동안 이심을 지우거나 통신사를 직접 바꾸지 마세요.");
+      list.push("<strong>도착 후 24시간 데이터 제한:</strong> 러시아 현지 정책상 해외 이심이 현지 통신망에 처음 연결된 뒤 24시간 동안 데이터가 안 될 수 있어요. 24시간이 지난 뒤에도 연결되지 않는 경우가 있어요. 기다리는 동안 이심을 지우거나 통신사를 직접 바꾸지 마세요.");
     }
 
     if (normalizedCountry.includes('미국') || normalizedCountry.includes('캐나다') || normalizedCountry.includes('괌') || normalizedCountry.includes('사이판')) {
