@@ -1769,6 +1769,10 @@ document.addEventListener('DOMContentLoaded', async () => {
       list.push("<strong>챗GPT·틱톡 사용 불가:</strong> 이 통신사(차이나텔레콤) 요금제는 챗GPT와 틱톡에 접속할 수 없어요.");
     }
 
+    if (normalizedCountry.includes('러시아') && normalizedCarrier.trim() === 'vimpelcom(beeline)') {   // 12/1 러시아 로밍망만 — 2025-10 부터 외국 유심·이심 24시간 차단
+      list.push("<strong>도착 후 24시간 데이터 제한:</strong> 러시아 현지 정책상 해외 이심이 현지 통신망에 처음 연결된 뒤 24시간 동안 데이터가 안 될 수 있어요. 24시간이 지나면 자동으로 연결되니, 그동안 이심을 지우거나 통신사를 직접 바꾸지 마세요.");
+    }
+
     if (normalizedCountry.includes('미국') || normalizedCountry.includes('캐나다') || normalizedCountry.includes('괌') || normalizedCountry.includes('사이판')) {
       list.push("<strong>단말기 컨트리락 해제 확인:</strong> 컨트리락이 해제된 공기계에서만 해외 eSIM 사용이 가능하므로 출국 전 통신사에 락 해제 여부를 확인하세요.");
     }
