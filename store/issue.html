@@ -1323,6 +1323,7 @@ function markInstalled(){
 function markActivated(){
   var st = tripState();
   st.installedAt = st.installedAt || new Date().toISOString();
+  if (!st.activatedAt) st.actBy = 'user';   // 고객이 직접 누른 개통 — 사용 기록이 없어도 되돌리지 않음
   st.activatedAt = st.activatedAt || new Date().toISOString();
   saveTrip(st);
   if (document.getElementById('careInstallPage') || window._careMode) {
@@ -2300,13 +2301,36 @@ function renderCareInstall(){
   renderBottomBar(tripBarState());
 }
 // 설치 페이지 배후 프로브 — 타 기기에서 이미 설치·개통했다면 기록 감지로 자동 전환
+// 실제 사용 기록만 돌려줌 (2026-12-01) — 안 쓴 로밍 이심은 공급사가 조회한 날짜로 '사용량 0·접속 국가 없음' 한 줄을 보낸다.
+//   그 한 줄을 기록으로 읽어 출국 전인데 '사용 중'으로 넘어가던 문제. 사용량이 있거나 접속 국가가 찍힌 줄이 하나도 없으면 빈 목록.
+function careRealUsage(d){
+  var lst = (d && d.usageList) || [];
+  return lst.some(function(r){
+    return Number(r.usedAmount != null ? r.usedAmount : (r.used || r.usedMb || r.dataUsed || 0)) > 0 || !!(r.country || r.mcc);
+  }) ? lst : [];
+}
+// 사용 기록 없이 '사용 중'으로 넘어가 있던 기기 되돌리기 — 고객이 직접 누른 개통(actBy 'user')·실사용 확인분('usage')은 건드리지 않음.
+//   설치 기록이 개통과 같은 순간에 자동으로 찍힌 것이면 설치 전으로, 설치를 먼저 확인했던 기기는 개통 대기로. 케어 화면을 다시 그렸으면 true.
+function careUndoFalseActive(d){
+  try {
+    var st = tripState();
+    if (!st.activatedAt || st.expired || st.actBy || (d && d.unsupported)) return false;
+    var both = st.installedAt && Math.abs(Date.parse(st.installedAt) - Date.parse(st.activatedAt)) < 3000;
+    delete st.activatedAt; if (both) delete st.installedAt;
+    saveTrip(st);
+    if (window._careMode) { renderCareTok(); return true; }
+    renderInstallCard(); renderJourney(); renderRomi(); renderBottomBar(tripBarState()); setCareStatus(null);
+  } catch(e){}
+  return false;
+}
 function careProbeUsage(){
   if (!(CARE && window.CARE_API)) return;
   careGet('iccid=' + encodeURIComponent((order && order.iccid) || '') + '&action=usage').then(function(d){
-    var lst = (d && d.usageList) || [];
+    var lst = careRealUsage(d);
     if (!lst.length) return;
     var st = tripState();
     st.installedAt = st.installedAt || new Date().toISOString();
+    if (!st.activatedAt) st.actBy = 'usage';
     st.activatedAt = st.activatedAt || new Date().toISOString();
     saveTrip(st);
     renderCareTok();
@@ -2659,8 +2683,9 @@ function loadUsage(){
   if (DEMO){ return renderUsage({used_mb:126,total_mb:2048,status:'active',daily:[{date:'2026-07-09',mb:126}]}); }
   if (CARE && window.CARE_API){
     fetch(window.CARE_API+'?iccid='+encodeURIComponent(order&&order.iccid||'')+'&action=usage').then(function(r){return r.json();}).then(function(d){
-      var lst = (d && d.usageList) || [];
+      var lst = careRealUsage(d);
       if (!lst.length){
+        if (careUndoFalseActive(d)) return;   // 사용 기록 없이 '사용 중'이던 기기 → 설치 전·개통 대기 화면으로 되돌림
         if (document.getElementById('careWaitHero')) { setCareStatus(null); return; }   // 개통 대기 카피 유지
         if (document.getElementById('careStPill')) {
           // 케어 히어로 안 — 시안 톤으로 담백하게
@@ -2701,6 +2726,7 @@ function loadUsage(){
       if (!expired && document.getElementById('careWaitHero')) {   // 개통 대기 중 기록 발견 = 현지 개통
         var stw = tripState();
         stw.installedAt = stw.installedAt || new Date().toISOString();
+        if (!stw.activatedAt) stw.actBy = 'usage';
         stw.activatedAt = stw.activatedAt || new Date().toISOString();
         saveTrip(stw);
         toast('현지 개통이 감지됐어요 🛬');
@@ -2708,6 +2734,7 @@ function loadUsage(){
         setTimeout(loadUsage, 150);
         return;
       }
+      try { var stu = tripState(); if (stu.activatedAt && !stu.actBy) { stu.actBy = 'usage'; saveTrip(stu); } } catch(eU){}   // 실사용이 확인된 개통 — 이후 빈 응답에도 되돌리지 않음
       setCareStatus(expired ? 'expired' : (used > 0 ? 'active' : null));
       var lastCountry = (daily.length && daily[daily.length-1].country) || (lst[0]&&lst[0].country) || '';
       var rdr = document.getElementById('careStPill') ? renderUsageCare : renderUsage;   // 케어 히어로 vs 기존 도넛
@@ -2735,7 +2762,7 @@ function maybeAutoActivate(d){
       if (first) { var fd = new Date(first + 'T00:00:00'); if (!isNaN(fd)) startIso = fd.toISOString(); }
     }
     st.installedAt = st.installedAt || startIso;
-    st.activatedAt = startIso;
+    st.activatedAt = startIso; st.actBy = 'usage';
     saveTrip(st);
     renderInstallCard(); renderJourney(); renderRomi(); renderBottomBar(tripBarState()); setCareStatus('active');
     toast('현지 개통이 감지됐어요 — 남은 일수를 세어드릴게요 🛬');
