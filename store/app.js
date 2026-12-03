@@ -1124,7 +1124,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     const pool = byNet.length ? byNet : cand;
     const seen = {}, merged = [];
     pool.forEach(f => f.plans.forEach(pl => {
-      const k = pl.product_code || (pl.data_limit + '|' + pl.duration);
+      const k = pl.product_code ? (pl.product_code + '|' + pl.duration) : (pl.data_limit + '|' + pl.duration);   // 12/3: 계단 옵션은 같은 코드가 일수만 달리 여러 번 나옴
       if (!seen[k]) { seen[k] = 1; merged.push(pl); }
     }));
     carrier.plans = merged;
