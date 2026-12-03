@@ -1932,7 +1932,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         ['망 접속/속도', `${pr.network_type} (${pr.network_speed})`],
         ['데이터 리셋', pr.reset_data || '-'],
         ['전화/문자', `전화 ${pr.calls} · 문자 ${pr.sms}`],
-        ['핫스팟', pr.hotspot === '가능' ? '지원 가능' : '지원 불가'],
+        ['핫스팟', pr.hotspot === '가능' ? '지원 가능' : (pr.hotspot ? '지원 불가' : '-')],
         ['개통 기준', pr.activation || '-'],
         ['소진 후 속도', it.plan.low_speed || (window.jdLowSpeed && window.jdLowSpeed(it.plan.product_code)) || '소진 후 차단'],
         ['APN', pr.apn || '자동 설정'],
