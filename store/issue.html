@@ -1622,7 +1622,12 @@ function _rsvParseYmd(s){ var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s || '
 function fmtKDate(ymd){ var p = _rsvParseYmd(ymd); if (!p) return ''; var dt = new Date(Date.UTC(p.y, p.m - 1, p.d)); if (isNaN(dt)) return ''; return p.m + '/' + p.d + '(' + _RSV_W[dt.getUTCDay()] + ')'; } // 'YYYY-MM-DD' → 'M/D(요일)'
 function ymdShift(ymd, days){ var p = _rsvParseYmd(ymd); if (!p) return ''; var dt = new Date(Date.UTC(p.y, p.m - 1, p.d + (days || 0))); return _rsvYmd(dt.getUTCFullYear(), dt.getUTCMonth() + 1, dt.getUTCDate()); }
 function kstParts(x){ var t = (typeof x === 'number') ? x : Date.parse(String(x || '')); if (isNaN(t)) return null; var k = new Date(t + 9 * 3600000); return { ms: t, ymd: _rsvYmd(k.getUTCFullYear(), k.getUTCMonth() + 1, k.getUTCDate()), hh: k.getUTCHours(), mm: k.getUTCMinutes(), wd: k.getUTCDay() }; } // ISO(UTC)/epoch → KST 필드
-function fmtKHour(hh, mm){ hh = (typeof hh === 'number' && hh >= 0 && hh < 24) ? hh : 19; var s = (hh === 19) ? '저녁 7시' : (hh + '시'); return (mm > 0) ? (s + ' ' + mm + '분') : s; }
+function fmtKHour(hh, mm){ hh = (typeof hh === 'number' && hh >= 0 && hh < 24) ? hh : 19; var s = hh === 0 ? '밤 12시(자정)' : hh < 6 ? ('새벽 ' + hh + '시') : hh < 12 ? ('오전 ' + hh + '시') : hh === 12 ? '낮 12시' : hh < 18 ? ('오후 ' + (hh - 12) + '시') : hh < 22 ? ('저녁 ' + (hh - 12) + '시') : ('밤 ' + (hh - 12) + '시'); return (mm > 0) ? (s + ' ' + mm + '분') : s; }
+// 시각 선택 (2026-12-05 사장님) — 발급 순간 사용기간이 시작되는 상품은 서버가 pickHour 를 준다: 날짜 + 시각(한국시간)을 직접 골라 그 시각에 발급.
+function rsvPick(d){ return !!(d && d.pickHour === true && d.actType === 'on_issue'); }
+function rsvByHour(d){ return !!(d && typeof d.reserveHr === 'number' && d.reserveHr >= 0 && d.reserveHr < 24); }
+function rsvPickEpoch(dep, hh){ var p = _rsvParseYmd(dep); if (!p || !(hh >= 0 && hh < 24)) return NaN; return Date.UTC(p.y, p.m - 1, p.d, hh - 9, 0, 0); }
+function rsvPickHr(){ var el = $('rsv-hr'); var v = el ? el.value : ''; return /^\d{1,2}$/.test(v) ? +v : NaN; }
 function rsvHour(d){ var hh = d && d.hourKST; return (typeof hh === 'number' && hh >= 0 && hh < 24) ? hh : 19; }
 function rsvReleaseEpoch(dep, hh){ var p = _rsvParseYmd(dep); if (!p) return NaN; return Date.UTC(p.y, p.m - 1, p.d - 1, hh - 9, 0, 0); } // 출발 전날 hh시(KST) = 같은 날 UTC (hh-9)시 — Date.UTC가 일/시 언더플로 처리
 function rsvInFuture(iso){ var t = Date.parse(String(iso || '')); return !isNaN(t) && t > Date.now(); }
@@ -1682,7 +1687,7 @@ function rsvBanner(d, mode){
 function rsvBanner0(d, mode){
   var t = (d && d.actType) || '';
   if (t === 'on_issue') {
-    var tail = mode === 'ready' ? '바로 쓸 게 아니면 아래에서 한국 출발일을 골라 주세요.' : mode === 'reserved' ? '예약된 시각(출발 전날 저녁)에 자동으로 만들어져요.' : mode === 'due' ? '예약 시각이 지나 곧 자동으로 만들어져요.' : '실제로 사용할 때 발급해 주세요.';
+    var tail = mode === 'ready' ? (rsvPick(d) ? '바로 쓸 게 아니면 아래에서 발급 받을 날짜와 시각을 골라 주세요.' : '바로 쓸 게 아니면 아래에서 한국 출발일을 골라 주세요.') : mode === 'reserved' ? (rsvByHour(d) ? '고르신 시각에 자동으로 만들어져요.' : '예약된 시각(출발 전날 저녁)에 자동으로 만들어져요.') : mode === 'due' ? '예약 시각이 지나 곧 자동으로 만들어져요.' : '실제로 사용할 때 발급해 주세요.';
     return '<div style="margin-bottom:14px;padding:11px 13px;border-radius:12px;background:#FEF2F2;border:1.5px solid #FECACA;color:#B91C1C;font-size:.78rem;line-height:1.65;font-weight:700;">⚠️ 이 상품은 QR이 만들어지는 순간부터 사용기간이 시작돼요. ' + tail + '</div>';
   }
   if (t === 'on_scan' || t === 'on_install') return '<div style="margin-bottom:14px;padding:11px 13px;border-radius:12px;background:#FFFBEB;border:1.5px solid #FDE68A;color:#92400E;font-size:.78rem;line-height:1.65;font-weight:700;">⚠️ 이 상품은 QR을 설치(스캔)하는 순간부터 사용기간이 시작돼요. 발급은 미리 받아도 되지만 설치는 출발 당일이나 현지 도착 후에 해 주세요.</div>';
@@ -1692,8 +1697,15 @@ function rsvDateFields(d, val){
   var v = _rsvParseYmd(val) ? val : '';
   var mn = (d && _rsvParseYmd(d.minDep)) ? d.minDep : '';
   var mx = (d && _rsvParseYmd(d.maxDep)) ? d.maxDep : '';
-  return '<label for="rsv-dep" style="display:block;margin-top:11px;font-size:.78rem;font-weight:800;">한국 출발일</label>' +
-    '<input type="date" id="rsv-dep"' + (mn ? ' min="' + mn + '"' : '') + (mx ? ' max="' + mx + '"' : '') + (v ? ' value="' + v + '"' : '') + ' onchange="rsvPreview()" oninput="rsvPreview()" style="display:block;width:100%;box-sizing:border-box;margin-top:6px;padding:11px;min-height:46px;border:1px solid #E5DDD2;border-radius:10px;font-size:.95rem;font-family:inherit;background:#fff;color:#101623;">' +
+  var pick = rsvPick(d), hrSel = '';
+  if (pick) {
+    var curHr = rsvByHour(d) ? d.reserveHr : -1, op = '<option value=""' + (curHr < 0 ? ' selected' : '') + '>시각 선택</option>';
+    for (var i = 0; i < 24; i++) op += '<option value="' + i + '"' + (i === curHr ? ' selected' : '') + '>' + fmtKHour(i) + '</option>';
+    hrSel = '<label for="rsv-hr" style="display:block;margin-top:11px;font-size:.78rem;font-weight:800;">발급 시각 (한국시간)</label>' +
+      '<select id="rsv-hr" onchange="rsvPreview()" style="display:block;width:100%;box-sizing:border-box;margin-top:6px;padding:11px;min-height:46px;border:1px solid #E5DDD2;border-radius:10px;font-size:.95rem;font-family:inherit;background:#fff;color:#101623;">' + op + '</select>';
+  }
+  return '<label for="rsv-dep" style="display:block;margin-top:11px;font-size:.78rem;font-weight:800;">' + (pick ? '발급 날짜' : '한국 출발일') + '</label>' +
+    '<input type="date" id="rsv-dep"' + (mn ? ' min="' + mn + '"' : '') + (mx ? ' max="' + mx + '"' : '') + (v ? ' value="' + v + '"' : '') + ' onchange="rsvPreview()" oninput="rsvPreview()" style="display:block;width:100%;box-sizing:border-box;margin-top:6px;padding:11px;min-height:46px;border:1px solid #E5DDD2;border-radius:10px;font-size:.95rem;font-family:inherit;background:#fff;color:#101623;">' + hrSel +
     '<div id="rsv-preview" class="muted" style="margin-top:8px;font-size:.78rem;font-weight:700;line-height:1.6;min-height:1.2em;"></div>';
 }
 // 발급·스캔·설치하는 순간 사용기간이 시작되는 상품 — 날짜 선택을 먼저 보여 준다 (2026-12-04 사장님)
@@ -1704,8 +1716,8 @@ function doIssueAsk(){
 }
 function rsvCardHtml(d){
   return '<div id="rsv-card" style="margin-top:14px;padding:15px 14px;border:1.5px solid ' + PAL.brd + ';border-radius:14px;background:' + PAL.warm + ';text-align:left;">' +
-      '<div style="font-weight:900;font-size:.95rem;">' + (rsvActFirst(d) ? '📅 한국 출발일을 골라 주세요' : '📅 출발일에 맞춰 자동 발급') + '</div>' +
-      '<div class="muted" style="margin-top:7px;font-size:.78rem;line-height:1.7;font-weight:400;">한국 출발 전날 ' + fmtKHour(rsvHour(d)) + '(한국시간)에 QR이 자동으로 만들어지고 발급완료 알림이 와요. 그 전까지는 비용이 들지 않고, 언제든 날짜를 바꾸거나 예약을 해제할 수 있어요.</div>' +
+      '<div style="font-weight:900;font-size:.95rem;">' + (rsvPick(d) ? '📅 발급 날짜와 시각을 골라 주세요' : rsvActFirst(d) ? '📅 한국 출발일을 골라 주세요' : '📅 출발일에 맞춰 자동 발급') + '</div>' +
+      '<div class="muted" style="margin-top:7px;font-size:.78rem;line-height:1.7;font-weight:400;">' + (rsvPick(d) ? '고른 시각(한국시간)에 QR이 자동으로 만들어지고 발급완료 알림이 와요. 사용기간은 그때부터 시작되니, 출발하는 날 공항으로 떠나는 시간쯤을 권해요. 그 전까지는 비용이 들지 않고, 언제든 바꾸거나 예약을 해제할 수 있어요.' : '한국 출발 전날 ' + fmtKHour(rsvHour(d)) + '(한국시간)에 QR이 자동으로 만들어지고 발급완료 알림이 와요. 그 전까지는 비용이 들지 않고, 언제든 날짜를 바꾸거나 예약을 해제할 수 있어요.') + '</div>' +
       rsvDateFields(d, '') +
       '<label style="display:flex;gap:9px;align-items:flex-start;margin-top:12px;font-size:.76rem;line-height:1.6;font-weight:600;cursor:pointer;"><input type="checkbox" id="rsv-agree" style="margin:3px 0 0;flex:none;width:17px;height:17px;"><span>예약 시각에 자동으로 QR이 만들어지는 것에 동의해요. QR이 만들어진 뒤에는 환불이 어려워요.</span></label>' +
       '<button class="btn btn-ink" id="rsv-btn" style="margin-top:12px;min-height:48px;font-weight:900;" onclick="doReserveTok()">예약하기</button>' +
@@ -1715,6 +1727,20 @@ function rsvPreview(){
   var inp = $('rsv-dep'), pv = $('rsv-preview'), btn = $('rsv-btn');
   if (!inp || !pv) return;
   var dep = inp.value || '', hh = rsvHour(_rsvD), closed = false, txt = '';
+  if (rsvPick(_rsvD)) {
+    var ph = rsvPickHr(), ok = false;
+    if (!_rsvParseYmd(dep) || isNaN(ph)) txt = '날짜와 시각을 고르면 발급 예정 시각을 보여드려요';
+    else {
+      var prel = rsvPickEpoch(dep, ph), mxAt = Date.parse(String(_rsvD.maxAt || ''));
+      if (isNaN(prel) || prel - Date.now() < rsvLeadMs(_rsvD)) { closed = true; txt = '이 시각은 지났거나 너무 가까워요 — 더 늦은 시각을 고르거나 지금 발급하기를 이용해 주세요'; }
+      else if (!isNaN(mxAt) && prel > mxAt) { closed = true; var mk = kstParts(mxAt); txt = '이 상품은 ' + fmtKDate(mk.ymd) + ' ' + fmtKHour(mk.hh) + '까지 발급 받아야 해요 — 더 이른 시각을 골라 주세요'; }
+      else { ok = true; txt = '발급 예정: ' + fmtKDate(dep) + ' ' + fmtKHour(ph) + ' (한국시간) · 이때부터 사용기간이 시작돼요'; }
+    }
+    pv.textContent = txt;
+    pv.style.color = closed ? '#B91C1C' : (ok ? PAL.at : '');
+    if (btn) { btn.disabled = closed; btn.style.opacity = closed ? '.5' : ''; }
+    return;
+  }
   if (!_rsvParseYmd(dep)) txt = '출발일을 선택하면 발급 예정 시각을 보여드려요';
   else {
     var rel = rsvReleaseEpoch(dep, hh);
@@ -1778,13 +1804,14 @@ function renderReservedTok(d){
       '<div style="font-weight:900;font-size:1.2rem;margin-top:5px;">⏰ 자동 발급이 예약됐어요</div>' +
       (chip ? '<div style="margin-top:9px;"><span style="display:inline-block;background:' + PAL.soft + ';color:' + PAL.at + ';border-radius:999px;padding:4px 12px;font-size:.76rem;font-weight:800;">' + esc(mu(chip)) + '</span></div>' : '') +
       '<div style="margin-top:14px;padding:5px 14px;border:1.5px solid ' + PAL.brd + ';border-radius:14px;background:' + PAL.warm + ';">' +
-        row('출발일', dep ? fmtKDate(dep) : '—') +
+        (rsvByHour(d) ? '' : row('출발일', dep ? fmtKDate(dep) : '—')) +
         row('발급 예정', k ? (fmtKDate(k.ymd) + ' ' + fmtKHour(k.hh, k.mm) + ' (한국시간)') : '—') +
+        (rsvByHour(d) ? row('사용기간', '발급되는 순간부터 시작') : '') +
       '</div>' +
       '<div class="muted" style="margin-top:12px;font-size:.8rem;line-height:1.7;font-weight:400;">그 전까지 비용이 들지 않고 언제든 바꿀 수 있어요. 발급되면 알림톡으로 알려드려요.</div>' +
       '<div id="rsv-edit"></div>' +
       '<div id="rsv-acts">' +
-        '<button class="btn btn-ghost" id="rsv-edit-btn" style="margin-top:16px;" onclick="rsvEditOpen()">출발일 바꾸기</button>' +
+        '<button class="btn btn-ghost" id="rsv-edit-btn" style="margin-top:16px;" onclick="rsvEditOpen()">' + (rsvPick(d) || rsvByHour(d) ? '날짜·시각 바꾸기' : '출발일 바꾸기') + '</button>' +
         '<button class="btn btn-ink" style="margin-top:9px;font-weight:900;" onclick="doUnreserveTok(true)">예약 해제하고 지금 발급</button>' +
         '<button class="btn btn-ghost" style="margin-top:9px;" onclick="doUnreserveTok(false)">예약만 해제</button>' +
       '</div>' +
@@ -1805,6 +1832,8 @@ function rsvEditOpen(){
 }
 function rsvErrMsg(r, kind){   // kind: 'reserve'(기본) | 'unreserve' — 기본 실패 문구만 다름
   var e = (r && r.error) || '';
+  if (rsvPick(_rsvD) && e === 'too_soon') return '이 시각은 지났거나 너무 가까워요 — 더 늦은 시각을 고르거나 지금 발급하기를 이용해 주세요';
+  if (rsvPick(_rsvD) && e === 'too_late') { var ma = kstParts(r && r.maxAt); return ma ? ('이 상품은 ' + fmtKDate(ma.ymd) + ' ' + fmtKHour(ma.hh) + '까지 발급 받아야 해요') : '고른 시각이 발급 가능한 기간을 넘었어요. 더 이른 시각을 골라 주세요.'; }
   if (e === 'too_soon') return '출발이 너무 가까워요 — 지금 발급하기를 이용해 주세요';
   if (e === 'too_late') { var mx = (r && _rsvParseYmd(r.maxDep)) ? r.maxDep : ((_rsvD && _rsvParseYmd(_rsvD.maxDep)) ? _rsvD.maxDep : ''); return mx ? ('이 상품은 ' + fmtKDate(mx) + '까지 출발하는 일정만 예약할 수 있어요') : '출발일이 예약 가능한 범위를 넘었어요. 더 가까운 날짜를 선택해 주세요.'; }
   if (e === 'already_issued') return '이미 발급된 eSIM이에요';
@@ -1818,14 +1847,16 @@ function rsvErrResync(e){ return e === 'processing' || e === 'already_issued' ||
 function doReserveTok(){
   var inp = $('rsv-dep'), btn = $('rsv-btn'), ag = $('rsv-agree');
   var dep = (inp && inp.value) || '';
-  if (!_rsvParseYmd(dep)) return alert('한국 출발일을 선택해 주세요');
+  var pick = rsvPick(_rsvD), ph = pick ? rsvPickHr() : NaN;
+  if (!_rsvParseYmd(dep)) return alert(pick ? '발급 받을 날짜를 선택해 주세요' : '한국 출발일을 선택해 주세요');
+  if (pick && isNaN(ph)) return alert('발급 받을 시각을 선택해 주세요');
   if (ag && !ag.checked) return alert('자동 발급 동의에 체크해 주세요');
-  var rel = rsvReleaseEpoch(dep, rsvHour(_rsvD));
-  if (isNaN(rel) || rel - Date.now() < rsvLeadMs(_rsvD)) return alert('출발이 너무 가까워요 — 지금 발급하기를 이용해 주세요');
+  var rel = pick ? rsvPickEpoch(dep, ph) : rsvReleaseEpoch(dep, rsvHour(_rsvD));
+  if (isNaN(rel) || rel - Date.now() < rsvLeadMs(_rsvD)) return alert(pick ? '이 시각은 지났거나 너무 가까워요 — 더 늦은 시각을 고르거나 지금 발급하기를 이용해 주세요' : '출발이 너무 가까워요 — 지금 발급하기를 이용해 주세요');
   var label = btn ? btn.textContent : '';
   if (btn) { btn.disabled = true; btn.textContent = '예약 중…'; }
   var restore = function(){ if (btn) { btn.disabled = false; btn.textContent = label || '예약하기'; } };
-  careGet('action=issue_reserve&it=' + encodeURIComponent(ISSUE) + '&dep=' + encodeURIComponent(dep))
+  careGet('action=issue_reserve&it=' + encodeURIComponent(ISSUE) + '&dep=' + encodeURIComponent(dep) + (pick ? '&hr=' + ph : ''))
     .then(function(r){
       if (r && r.ok) { toast('📅 예약됐어요'); loadIssue(); return; }
       restore();
