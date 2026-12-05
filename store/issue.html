@@ -875,7 +875,8 @@ function helpMsg(){
     var spec = [order.country, pl.data ? (pl.daily?'매일 ':'') + pl.data : '', pl.days ? pl.days + '일' : ''].filter(Boolean).join(' · ');
     if (spec) L.push('상품: ' + spec);
     if (order.orderCode) L.push('주문번호: ' + order.orderCode);
-    if (order.iccid) L.push('ICCID: ' + order.iccid);
+    if (icShow(order)) L.push('ICCID: ' + icShow(order));
+    if (order.iccid && order.iccid !== icShow(order)) L.push('조회번호: ' + order.iccid);
     if (order.status) L.push('상태: ' + (order.status === 'ISSUED' ? '발급 완료' : '발급 전'));
   }
   L.push('기기: ' + deviceLabel());
@@ -1463,7 +1464,7 @@ function bpassHTML(o, opts){
     '<button type="button" class="tkt-more" onclick="tktMore(this)">상세 정보' + ico('chev', 12) + '</button>' +
     '<div class="tkt-detail">' +
       '<div class="dr"><span>주문번호</span><b>' + esc(o.orderCode || '—') + '</b></div>' +
-      (o.iccid ? '<div class="dr"><span>ICCID</span><b>' + esc(o.iccid) + '</b></div>' : '') +
+      (icShow(o) ? '<div class="dr"><span>ICCID</span><b>' + esc(icShow(o)) + '</b></div>' : '') +
       '<div class="dr"><span>상품 전체명</span><b style="font-family:inherit;font-weight:700;">' + esc(mu(o.productName || '—')) + qty + '</b></div>' +
     '</div>';
   return (opts.print ? '<div class="print-slot"></div>' : '') +
@@ -1540,7 +1541,7 @@ function loadCare(){
         orderCode: e.orderCode || Q_ORDER || '', buyerName: Q_NAME || e.buyerName || d.buyerName || '', productName: e.prodName || '',
         option: e.option || e.Option || '', sku: PLAN, buyDate: Q_BUYDT || '',
         quantity: parseInt(e.count||'1',10)||1, country: cty,
-        validity: validityOf(cty, Q_BUYDT), status: preIssue ? 'PAID' : 'ISSUED', iccid: e.iccid || CARE,
+        validity: validityOf(cty, Q_BUYDT), status: preIssue ? 'PAID' : 'ISSUED', iccid: e.iccid || CARE, iccidShow: (typeof e.iccidShow === 'string') ? e.iccidShow : undefined,
         lpa: e.qrCodeContent || '', storeId: d.storeId, carrier: e.carrier || d.carrier || '',
         market: d.market || '',   // 구매 마켓 (cname 병합, 2026-08-01) — 마켓 리뷰 유도 분기용
         cap: d.cap || e.cap || '',   // 상한 있는 무제한 속도 (사장님 2026-08-02: 케어링크에도 "X 속도로 무제한")
@@ -1649,6 +1650,8 @@ function rsText(rs){
   if (k === 'd' && p[1] && p[2]) return '사용일은 매일 ' + e(p[1]) + '에 넘어가고, 데이터는 매일 ' + e(p[2]) + '에 새로 채워져요.';
   return '';
 }
+// 손님에게 보여 줄 ICCID — 폰 설정에 보이는 통신사 회선 번호(서버 iccidShow). 없으면 종전 번호. order.iccid 는 조회 열쇠라 그대로 둔다 (2026-12-05)
+function icShow(o){ return (o && typeof o.iccidShow === 'string') ? o.iccidShow : ((o && o.iccid) || ''); }
 function tipBoxHTML(tp, pre, iccid){
   // 발급 전(pre): 서버 안내가 있을 때만. 발급 후·케어: 항상 — 데이터 사용량·전화번호 확인 방법 기본값 포함 (2026-11-24 사장님 "데이터 사용량·번호 확인 다 발급링크에")
   tp = tp || {};
@@ -2678,7 +2681,7 @@ function pickTab(i){
     b.innerHTML = '<div class="copyline"><div><div class="lbl">SM-DP+ 주소</div><div class="val">'+esc(p.smdp)+'</div></div><button class="copybtn" onclick="copy(\''+esc(p.smdp)+'\')">복사</button></div>' +
       '<div class="copyline"><div><div class="lbl">활성화 코드</div><div class="val">'+esc(p.code)+'</div></div><button class="copybtn" onclick="copy(\''+esc(p.code)+'\')">복사</button></div>' +
       (p.confirm?'<div class="copyline"><div><div class="lbl">확인 코드</div><div class="val">'+esc(p.confirm)+'</div></div><button class="copybtn" onclick="copy(\''+esc(p.confirm)+'\')">복사</button></div>':'') +
-      (order&&order.iccid?'<div class="copyline"><div><div class="lbl">ICCID</div><div class="val">'+esc(order.iccid)+'</div></div><button class="copybtn" onclick="copy(\''+esc(order.iccid)+'\')">복사</button></div>':'') +
+      (icShow(order)?'<div class="copyline"><div><div class="lbl">ICCID</div><div class="val">'+esc(icShow(order))+'</div></div><button class="copybtn" onclick="copy(\''+esc(icShow(order))+'\')">복사</button></div>':'') +
       '<div class="center" style="margin-top:8px;"><span class="muted">설정 → 셀룰러 → eSIM 추가 → <strong>세부사항 직접 입력</strong>에 붙여넣으세요</span></div>';
   }
 }
