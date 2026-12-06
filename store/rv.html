@@ -41,7 +41,7 @@
   var MK = {
     naver:   { nm:'네이버 스마트스토어', bt:[['네이버 후기 쓰러 가기','https://shopping.naver.com/my/writable-reviews']], st:['네이버 로그인','네이버쇼핑 → 쇼핑 MY → <b>상품리뷰</b>','구매하신 상품의 <b>리뷰 쓰기</b>'] },
     gmarket: { nm:'G마켓 · 옥션', bt:[['G마켓 주문 내역 열기','https://my.gmarket.co.kr/ko/mo/list/order/all'],['옥션 열기','https://www.auction.co.kr/']], st:['구매하신 곳(G마켓 또는 옥션)에 로그인','나의 쇼핑정보 → <b>주문 내역</b>','구매하신 상품의 <b>상품평 쓰기</b>'] },
-    st11:    { nm:'11번가', bt:[['11번가 열기','https://www.11st.co.kr/']], st:['11번가 로그인','나의 11번가 → <b>주문/배송 조회</b>','구매하신 상품의 <b>리뷰 쓰기</b>'] },
+    st11:    { nm:'11번가', bt:[['11번가 리뷰 쓰러 가기','https://m.11st.co.kr/products/mypage/review/my-review-list?prdReviewWriteYN=N&appType=&tab=reviewable']], st:['11번가 로그인','나의 11번가 → <b>리뷰</b> → 작성 가능한 리뷰','구매하신 상품의 <b>리뷰 쓰기</b>'] },
     coupang: { nm:'쿠팡', bt:[['쿠팡 리뷰 쓰러 가기','https://my.coupang.com/m/productreview/reviewable']], st:['쿠팡 로그인','마이쿠팡 → <b>리뷰 관리</b> (여행 상품은 여행 예약 내역)','구매하신 상품의 <b>리뷰 작성</b>'] },
     ssg:     { nm:'SSG.COM', bt:[['SSG.COM 상품평 쓰러 가기','https://m.ssg.com/myssg/activityMng/pdtEvalList.ssg']], st:['SSG.COM 로그인','MY SSG → <b>상품평</b>','구매하신 상품의 <b>상품평 쓰기</b>'] },
     lotteon: { nm:'롯데ON', bt:[['롯데ON 열기','https://www.lotteon.com/']], st:['롯데ON 로그인','마이롯데 → <b>주문 내역</b>','구매하신 상품의 <b>리뷰 쓰기</b>'] }
@@ -59,7 +59,7 @@
   var APP = {
     naver:   [['네이버 앱에서 열기', 'naversearchapp', 'inappbrowser?url=' + E(MK.naver.bt[0][1]) + '&target=new&version=6', 'com.nhn.android.search', MK.naver.bt[0][1]]],
     gmarket: [['G마켓 앱에서 열기', 'https', gate('gmkt', MK.gmarket.bt[0][1]), '', MK.gmarket.bt[0][1]], ['옥션 앱에서 열기', 'https', gate('iac', 'https://www.auction.co.kr/'), '', MK.gmarket.bt[1][1]]],
-    st11:    [['11번가 앱에서 열기', 'elevenst', 'loadurl?domain=m.11st.co.kr&url=' + E('https://m.11st.co.kr/'), 'com.elevenst', MK.st11.bt[0][1]]],
+    st11:    [['11번가 앱에서 열기', 'elevenst', 'loadurl?domain=m.11st.co.kr&url=https://m.11st.co.kr/products/mypage/review/my-review-list?tab=reviewable', 'com.elevenst', MK.st11.bt[0][1]]],   // 11번가 공식 web2app.js 형식(주소를 변환 없이 붙임 — 그래서 & 없는 짧은 주소 사용)
     coupang: [['쿠팡 앱에서 열기', 'coupang', 'my?url=' + E(MK.coupang.bt[0][1]) + '&title=' + E('리뷰 관리') + '&needLogin=Y', 'com.coupang.mobile', MK.coupang.bt[0][1]]],   // 쿠팡 웹 코드가 앱 안에서 '마이쿠팡' 화면을 열 때 쓰는 형식(coupang://my?url=…&title=…&needLogin=Y)
     ssg:     [['SSG 앱에서 열기', 'ssg', '', 'com.ssg.serviceapp.android.egiftcertificate', MK.ssg.bt[0][1]]],
     lotteon: [['롯데ON 앱에서 열기', 'lotteon', '', 'com.lotte.lotteon', MK.lotteon.bt[0][1]]]
