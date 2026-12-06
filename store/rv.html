@@ -50,9 +50,15 @@
   // 앱으로 열기 — 시험 중(?t=1 일 때만 보임). 폰에서 확인된 것만 OK 에 넣어 손님 화면에 켠다.
   //   [버튼 이름, 앱 주소 앞부분(scheme), 뒷부분, 안드로이드 앱 이름(package), 앱이 없을 때 갈 웹 주소]
   var E = encodeURIComponent;
+  // G마켓·옥션 공식 앱 연결(appgate.gmarket.com) — 아이폰은 /universal 주소를 손님이 직접 눌러야 앱이 열림(자동 이동으로는 안 열림). 그 밖의 폰은 appgate 가 알아서 처리. 앱이 없으면 웹으로 감.
+  function gate(app, url){
+    var u = E(url);
+    return /iPhone|iPad|iPod/i.test(navigator.userAgent) ? 'https://appgate.gmarket.com/universal?link=' + u + '&fallbackUrl=' + u + '&backUrl=' + u + '&app=' + app
+                                                        : 'https://appgate.gmarket.com/?app=' + app + '&link=' + u;
+  }
   var APP = {
     naver:   [['네이버 앱에서 열기', 'naversearchapp', 'inappbrowser?url=' + E(MK.naver.bt[0][1]) + '&target=new&version=6', 'com.nhn.android.search', MK.naver.bt[0][1]]],
-    gmarket: [['G마켓 앱에서 열기', 'https', 'https://link.gmarket.co.kr/gate/deep-link?target-url=' + E('https://my.gmarket.co.kr/ko/mo/Main'), '', MK.gmarket.bt[0][1]], ['옥션 앱에서 열기', 'https', 'https://link.auction.co.kr/gate/deep-link?target-url=' + E('https://www.auction.co.kr/'), '', MK.gmarket.bt[1][1]]],   // G마켓·옥션이 자기 웹에서 앱을 열 때 쓰는 공식 주소(앱이 없으면 웹으로)
+    gmarket: [['G마켓 앱에서 열기', 'https', gate('gmkt', 'https://my.gmarket.co.kr/ko/mo/Main'), '', MK.gmarket.bt[0][1]], ['옥션 앱에서 열기', 'https', gate('iac', 'https://www.auction.co.kr/'), '', MK.gmarket.bt[1][1]]],
     st11:    [['11번가 앱에서 열기', 'elevenst', 'loadurl?domain=m.11st.co.kr&url=' + E('https://m.11st.co.kr/'), 'com.elevenst', MK.st11.bt[0][1]]],
     coupang: [['쿠팡 앱에서 열기', 'coupang', '', 'com.coupang.mobile', MK.coupang.bt[0][1]]],
     ssg:     [['SSG 앱에서 열기', 'ssg', '', 'com.ssg.serviceapp.android.egiftcertificate', MK.ssg.bt[0][1]]],
@@ -64,7 +70,10 @@
   function appBtns(k){
     var key = (k === 'coupang_wing') ? 'coupang' : (k === 'auction' ? 'gmarket' : k);
     if (!APP[key] || !(TEST || OK[key])) return '';
-    return APP[key].map(function(b, i){ return '<button type="button" class="btn btn-primary" data-app="' + key + ':' + i + '">' + b[0] + '</button>'; }).join('');
+    return APP[key].map(function(b, i){
+      if (b[1] === 'https') return '<a class="btn btn-primary" href="' + b[2] + '" rel="noopener">' + b[0] + '</a>';   // 진짜 링크여야 아이폰이 앱으로 넘김
+      return '<button type="button" class="btn btn-primary" data-app="' + key + ':' + i + '">' + b[0] + '</button>';
+    }).join('');
   }
   function openApp(b){
     if (b[1] === 'https') { location.href = b[2]; return; }   // 구매처가 제공하는 앱 연결 주소 — 그대로 이동
