@@ -52,13 +52,14 @@
   var E = encodeURIComponent;
   var APP = {
     naver:   [['네이버 앱에서 열기', 'naversearchapp', 'inappbrowser?url=' + E(MK.naver.bt[0][1]) + '&target=new&version=6', 'com.nhn.android.search', MK.naver.bt[0][1]]],
-    gmarket: [['G마켓 앱에서 열기', 'gmarket', '', 'com.ebay.kr.gmarket', MK.gmarket.bt[0][1]], ['옥션 앱에서 열기', 'auction', '', 'com.ebay.kr.auction', MK.gmarket.bt[1][1]]],
+    gmarket: [['G마켓 앱에서 열기', 'gmarket', 'openwindow?title=' + E('나의 쇼핑') + '&targetUrl=' + E('https://my.gmarket.co.kr/ko/mo/Main') + '&new=true', 'com.ebay.kr.gmarket', MK.gmarket.bt[0][1]], ['옥션 앱에서 열기', 'auction', '', 'com.ebay.kr.auction', MK.gmarket.bt[1][1]]],
     st11:    [['11번가 앱에서 열기', 'elevenst', 'loadurl?domain=m.11st.co.kr&url=' + E('https://m.11st.co.kr/'), 'com.elevenst', MK.st11.bt[0][1]]],
     coupang: [['쿠팡 앱에서 열기', 'coupang', '', 'com.coupang.mobile', MK.coupang.bt[0][1]]],
     ssg:     [['SSG 앱에서 열기', 'ssg', '', 'com.ssg.serviceapp.android.egiftcertificate', MK.ssg.bt[0][1]]],
     lotteon: [['롯데ON 앱에서 열기', 'lotteon', '', 'com.lotte.lotteon', MK.lotteon.bt[0][1]]]
   };
-  var OK = {};   // 확인된 구매처만 true (예: OK.naver = true)
+  var OK = { naver: true };   // 폰에서 확인된 구매처만 true — 네이버: 2026-12-06 사장님 아이폰 확인(앱 열림 + 리뷰 쓰기 목록)
+  //   G마켓 앱 주소(openwindow·targetUrl)는 G마켓 모바일 웹 코드에서 확인한 형식 — 앱 안에서 '나의 쇼핑'을 엶. 쿠팡은 리뷰 화면을 여는 앱 주소를 못 찾음(앱 첫 화면만).
   var TEST = /[?&]t=1(&|$)/.test(location.search);
   function appBtns(k){
     var key = (k === 'coupang_wing') ? 'coupang' : (k === 'auction' ? 'gmarket' : k);
