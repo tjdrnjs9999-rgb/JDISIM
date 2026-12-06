@@ -64,13 +64,14 @@
     ssg:     [['SSG 앱에서 열기', 'ssg', '', 'com.ssg.serviceapp.android.egiftcertificate', MK.ssg.bt[0][1]]],
     lotteon: [['롯데ON 앱에서 열기', 'lotteon', '', 'com.lotte.lotteon', MK.lotteon.bt[0][1]]]
   };
-  var OK = { naver: true };   // 폰에서 확인된 구매처만 true — 네이버: 2026-12-06 사장님 아이폰 확인(앱 열림 + 리뷰 쓰기 목록)
+  var OK = { naver: true, st11: true, coupang: true, gmarket: [0] };   // 폰에서 확인된 것만 — 2026-12-06 사장님 아이폰 확인: 네이버·11번가·쿠팡·G마켓(옥션 버튼은 미확인이라 시험 화면에만 = gmarket 의 0번만 켬)
   //   G마켓 앱 주소(openwindow·targetUrl)는 G마켓 모바일 웹 코드에서 확인한 형식 — 앱 안에서 '나의 쇼핑'을 엶. 쿠팡은 리뷰 화면을 여는 앱 주소를 못 찾음(앱 첫 화면만).
   var TEST = /[?&]t=1(&|$)/.test(location.search);
   function appBtns(k){
     var key = (k === 'coupang_wing') ? 'coupang' : (k === 'auction' ? 'gmarket' : k);
     if (!APP[key] || !(TEST || OK[key])) return '';
     return APP[key].map(function(b, i){
+      if (!TEST && OK[key] !== true && OK[key].indexOf(i) < 0) return '';
       if (b[1] === 'https') return '<a class="btn btn-primary" href="' + b[2] + '" rel="noopener">' + b[0] + '</a>';   // 진짜 링크여야 아이폰이 앱으로 넘김
       return '<button type="button" class="btn btn-primary" data-app="' + key + ':' + i + '">' + b[0] + '</button>';
     }).join('');
