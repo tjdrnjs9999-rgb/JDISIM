@@ -47,13 +47,37 @@
     lotteon: { nm:'롯데ON', bt:[['롯데ON 열기','https://www.lotteon.com/']], st:['롯데ON 로그인','마이롯데 → <b>주문 내역</b>','구매하신 상품의 <b>리뷰 쓰기</b>'] }
   };
   MK.coupang_wing = MK.coupang; MK.auction = MK.gmarket;
+  // 앱으로 열기 — 시험 중(?t=1 일 때만 보임). 폰에서 확인된 것만 OK 에 넣어 손님 화면에 켠다.
+  //   [버튼 이름, 앱 주소 앞부분(scheme), 뒷부분, 안드로이드 앱 이름(package), 앱이 없을 때 갈 웹 주소]
+  var E = encodeURIComponent;
+  var APP = {
+    naver:   [['네이버 앱에서 열기', 'naversearchapp', 'inappbrowser?url=' + E(MK.naver.bt[0][1]) + '&target=new&version=6', 'com.nhn.android.search', MK.naver.bt[0][1]]],
+    gmarket: [['G마켓 앱에서 열기', 'gmarket', '', 'com.ebay.kr.gmarket', MK.gmarket.bt[0][1]], ['옥션 앱에서 열기', 'auction', '', 'com.ebay.kr.auction', MK.gmarket.bt[1][1]]],
+    st11:    [['11번가 앱에서 열기', 'elevenst', 'loadurl?domain=m.11st.co.kr&url=' + E('https://m.11st.co.kr/'), 'com.elevenst', MK.st11.bt[0][1]]],
+    coupang: [['쿠팡 앱에서 열기', 'coupang', '', 'com.coupang.mobile', MK.coupang.bt[0][1]]],
+    ssg:     [['SSG 앱에서 열기', 'ssg', '', 'com.ssg.serviceapp.android.egiftcertificate', MK.ssg.bt[0][1]]],
+    lotteon: [['롯데ON 앱에서 열기', 'lotteon', '', 'com.lotte.lotteon', MK.lotteon.bt[0][1]]]
+  };
+  var OK = {};   // 확인된 구매처만 true (예: OK.naver = true)
+  var TEST = /[?&]t=1(&|$)/.test(location.search);
+  function appBtns(k){
+    var key = (k === 'coupang_wing') ? 'coupang' : (k === 'auction' ? 'gmarket' : k);
+    if (!APP[key] || !(TEST || OK[key])) return '';
+    return APP[key].map(function(b, i){ return '<button type="button" class="btn btn-primary" data-app="' + key + ':' + i + '">' + b[0] + '</button>'; }).join('');
+  }
+  function openApp(b){
+    var and = /Android/i.test(navigator.userAgent), t0 = Date.now();
+    if (and) { location.href = 'intent://' + b[2] + '#Intent;scheme=' + b[1] + ';package=' + b[3] + ';S.browser_fallback_url=' + E(b[4]) + ';end'; return; }
+    location.href = b[1] + '://' + b[2];
+    setTimeout(function(){ if (!document.hidden && Date.now() - t0 < 4000) location.href = b[4]; }, 2000);   // 앱이 안 열리면 웹으로
+  }
   var m = '';
   try { m = (new URLSearchParams(location.search).get('m') || '').toLowerCase().replace(/[^a-z0-9_]/g, ''); } catch (e) {}
   function card(k){
     var x = MK[k];
     return '<div class="card"><div class="mk">구매하신 곳</div><div class="nm">' + x.nm + '</div>' +
       '<ol>' + x.st.map(function(t){ return '<li>' + t + '</li>'; }).join('') + '</ol>' +
-      x.bt.map(function(b, i){ return '<a class="btn ' + (i ? 'btn-ghost' : 'btn-primary') + '" href="' + b[1] + '" target="_blank" rel="noopener">' + b[0] + '</a>'; }).join('') + '</div>';
+      (function(ab){ return ab + x.bt.map(function(b, i){ return '<a class="btn ' + ((i || ab) ? 'btn-ghost' : 'btn-primary') + '" href="' + b[1] + '" target="_blank" rel="noopener">' + b[0] + (ab ? ' (웹)' : '') + '</a>'; }).join(''); })(appBtns(k)) + '</div>';
   }
   var html = '<h1>이용해 보신 느낌을<br>후기로 남겨 주세요</h1>' +
     '<p class="sub">좋았던 점도, 아쉬웠던 점도 그대로 적어 주시면 돼요.<br>솔직한 후기가 다음 여행자에게 큰 도움이 돼요.</p>';
@@ -62,6 +86,9 @@
   html += '<p class="help">쓰시는 동안 불편한 점이 있었다면 먼저 알려 주세요.<br><a href="https://pf.kakao.com/_GSixcn/chat" target="_blank" rel="noopener">카카오톡으로 문의하기</a></p>' +
     '<p class="foot">JDISIM · jdisim.co.kr</p>';
   document.getElementById('app').innerHTML = html;
+  Array.prototype.forEach.call(document.querySelectorAll('[data-app]'), function(el){
+    el.addEventListener('click', function(){ var p = el.getAttribute('data-app').split(':'); openApp(APP[p[0]][+p[1]]); });
+  });
 })();
 </script>
 </body>
