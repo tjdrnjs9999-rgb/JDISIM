@@ -52,7 +52,7 @@
   var E = encodeURIComponent;
   var APP = {
     naver:   [['네이버 앱에서 열기', 'naversearchapp', 'inappbrowser?url=' + E(MK.naver.bt[0][1]) + '&target=new&version=6', 'com.nhn.android.search', MK.naver.bt[0][1]]],
-    gmarket: [['G마켓 앱에서 열기', 'gmarket', 'openwindow?title=' + E('나의 쇼핑') + '&targetUrl=' + E('https://my.gmarket.co.kr/ko/mo/Main') + '&new=true', 'com.ebay.kr.gmarket', MK.gmarket.bt[0][1]], ['옥션 앱에서 열기', 'auction', '', 'com.ebay.kr.auction', MK.gmarket.bt[1][1]]],
+    gmarket: [['G마켓 앱에서 열기', 'https', 'https://link.gmarket.co.kr/gate/deep-link?target-url=' + E('https://my.gmarket.co.kr/ko/mo/Main'), '', MK.gmarket.bt[0][1]], ['옥션 앱에서 열기', 'https', 'https://link.auction.co.kr/gate/deep-link?target-url=' + E('https://www.auction.co.kr/'), '', MK.gmarket.bt[1][1]]],   // G마켓·옥션이 자기 웹에서 앱을 열 때 쓰는 공식 주소(앱이 없으면 웹으로)
     st11:    [['11번가 앱에서 열기', 'elevenst', 'loadurl?domain=m.11st.co.kr&url=' + E('https://m.11st.co.kr/'), 'com.elevenst', MK.st11.bt[0][1]]],
     coupang: [['쿠팡 앱에서 열기', 'coupang', '', 'com.coupang.mobile', MK.coupang.bt[0][1]]],
     ssg:     [['SSG 앱에서 열기', 'ssg', '', 'com.ssg.serviceapp.android.egiftcertificate', MK.ssg.bt[0][1]]],
@@ -67,6 +67,7 @@
     return APP[key].map(function(b, i){ return '<button type="button" class="btn btn-primary" data-app="' + key + ':' + i + '">' + b[0] + '</button>'; }).join('');
   }
   function openApp(b){
+    if (b[1] === 'https') { location.href = b[2]; return; }   // 구매처가 제공하는 앱 연결 주소 — 그대로 이동
     var and = /Android/i.test(navigator.userAgent), t0 = Date.now();
     if (and) { location.href = 'intent://' + b[2] + '#Intent;scheme=' + b[1] + ';package=' + b[3] + ';S.browser_fallback_url=' + E(b[4]) + ';end'; return; }
     location.href = b[1] + '://' + b[2];
