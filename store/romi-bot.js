@@ -124,13 +124,16 @@
     bot('설치는 <strong>3가지 중 편한 방법</strong> 하나면 돼요!\n\n① <strong>원클릭</strong> — 발급 카톡의 [내 티켓 열기] → 설치 탭에서 버튼 한 번 (아이폰·갤럭시 모두 지원)\n② <strong>QR 스캔</strong> — 다른 기기에 QR 띄우고 설정 → eSIM 추가 → 스캔\n③ <strong>수동 입력</strong> — SM-DP 주소와 활성화 코드 복사-붙여넣기\n\n💡 설치는 와이파이에서, <strong>사용일은 현지 도착 후</strong> 신호를 잡는 순간부터 시작돼요. 미리 설치해도 안심!');
     homeChips();
   }
-  function aReset(){
-    bot('일 용량 상품(매일 ○GB)은 <strong>매일 정해진 현지 시간</strong>에 고속 데이터가 새로 채워져요 ↻\n\n' +
-      '🇯🇵 일본 새벽 1시 · 🇻🇳 베트남/태국 밤 11시 · 🇹🇼 대만/싱가포르 자정 · 🇬🇺 괌/사이판 새벽 2시 · 🇳🇿 뉴질랜드 새벽 4시 · 🇲🇻 몰디브 밤 9시\n\n다른 나라가 궁금하면 나라 이름을 입력해 보세요!');
+  function aReset(cty){
+    // 2026-12-09: 리셋 시각은 나라가 아니라 상품마다 다름 → 고정 시각을 답하지 않고 티켓 화면·상품 상세로 안내
+    cty = (typeof cty === 'string') ? cty : '';
+    bot((cty ? '🌏 <strong>' + cty + '</strong> 상품도 ' : '') + '하루 용량이 다시 채워지는 시각은 <strong>상품마다 달라요</strong> ↻\n\n' +
+      '· 현지 시각 기준 <strong>정해진 시각</strong>에 채워지는 상품\n· 처음 연결한 때부터 <strong>24시간마다</strong> 채워지는 상품\n\n' +
+      '받으신 <strong>티켓 화면(발급 링크)</strong>의 "사용일·데이터 기준"과 상품 상세에 적혀 있어요. 상품명(나라·용량·일수)을 알려 주시면 같이 확인해 드릴게요!');
     homeChips();
   }
   function aValid(){
-    bot('🗓️ <strong>유효기간</strong>\n구매일로부터 <strong>30일 이내</strong>(베트남 상품은 15일) 현지에서 활성화해 주세요. 기간이 지나면 만료돼요.\n\n💰 <strong>환불</strong>\n· 발급(QR 발송) <strong>전</strong>: 100% 환불 가능\n· 발급 <strong>후</strong>: 교환·환불 불가 (통신사 정책)\n\n애매한 상황이면 상담으로 확인해 드릴게요!');
+    bot('🗓️ <strong>유효기간</strong>\n언제까지 사용을 시작해야 하는지는 <strong>상품마다 달라요</strong>. 발급 화면과 안내문에 적힌 기간 안에 현지에서 사용을 시작해 주세요. 기간이 지나면 만료돼요.\n\n💰 <strong>환불</strong>\n· [발급하기]를 누르기 <strong>전</strong>: 전액 환불\n· 발급 <strong>후</strong>: 디지털 상품이라 취소·환불이 어려워요\n· 네이버·쿠팡 등에서 사셨다면 구매하신 쇼핑몰에서 신청해 주세요\n\n애매한 상황이면 상담으로 확인해 드릴게요!');
     homeChips();
   }
   function aDevice(){
@@ -195,7 +198,7 @@
   }
   // 속도 저하
   function aSlow(){
-    bot('속도가 느려지는 원인은 보통 3가지예요 🦊\n\n① <strong>오늘의 고속 데이터 소진</strong> — 일 용량 상품은 소진 후 저속 무제한으로 전환돼요. 현지 리셋 시간에 다시 빨라져요! (사용량 조회로 확인 가능)\n② <strong>현지 통신망 혼잡</strong> — 통신사 수동 선택으로 다른 망을 잡아보세요\n③ <strong>5G 불안정</strong> — 설정에서 <strong>4G/LTE로 고정</strong>하면 오히려 안정적이에요\n\n📊 지금 고속 데이터가 남았는지 확인해 볼까요?');
+    bot('속도가 느려지는 원인은 보통 3가지예요 🦊\n\n① <strong>오늘의 고속 데이터 소진</strong> — 매일형 상품은 다 쓰면 느려지거나 그날은 멈춰요(상품마다 달라요). 다음 날 다시 채워지면 빨라져요! (사용량 조회로 확인 가능)\n② <strong>현지 통신망 혼잡</strong> — 통신사 수동 선택으로 다른 망을 잡아보세요\n③ <strong>5G 불안정</strong> — 설정에서 <strong>4G/LTE로 고정</strong>하면 오히려 안정적이에요\n\n📊 지금 고속 데이터가 남았는지 확인해 볼까요?');
     chips([['📊 내 사용량 확인하기', aUsage]]);
     homeChips();
   }
@@ -422,8 +425,7 @@
     if (/느려|느림|속도가|버벅|답답/.test(t)) return aSlow();
     if (/연장|추가구매|더쓰고|더사|다썼|다쓴|소진됐|기간늘/.test(t)) return aExtend();
     if (/리셋|충전시간|데이터초기화|몇시에(차|충|리)/.test(t)) {
-      if (cty) { bot('🌏 <strong>' + cty + '</strong>의 일일 데이터 리셋은 <strong>현지 ' + RESET[cty] + '</strong>예요 ↻'); return homeChips(); }
-      return aReset();
+      return aReset(cty);
     }
     if (/유효기간|기간이|만료|환불|취소|교환/.test(t)) return aValid();
     if (/기종|기기변경|내폰|폰에서되|아이폰\d|갤럭시(s|S|노트|폴드|플립)|EID|지원기종|기기확인/.test(t)) return aDevice();
@@ -432,7 +434,7 @@
     if (cty && /(이심|esim|요금|얼마|가격|추천|데이터|상품|살래|살까|구매|쓸만|어때)/i.test(t)) {
       var pr = priceFor(cty);
       if (pr) { bot(pr); return homeChips(); }
-      bot('🌏 <strong>' + cty + '</strong> 상품은 스토어에서 확인할 수 있어요!\n· 일일 리셋: 현지 ' + RESET[cty] + ' ↻');
+      bot('🌏 <strong>' + cty + '</strong> 상품은 스토어에서 확인할 수 있어요!\n통신사·용량·리셋 기준은 상품마다 달라서 상품 상세에 적혀 있어요.');
       return homeChips();
     }
     // 후속 질문 (국가 생략형: "요금은?", "거기 리셋 몇시?")
@@ -440,7 +442,7 @@
       if (/^(요금|얼마|가격)/.test(t) || /(요금|얼마|가격)(은|는|이|가)?[??]?$/.test(t)) {
         var pr2 = priceFor(CTX.country); if (pr2) { bot(pr2); return homeChips(); }
       }
-      if (/리셋|몇시/.test(t)) { bot('🌏 <strong>' + CTX.country + '</strong>의 일일 리셋은 <strong>현지 ' + RESET[CTX.country] + '</strong>예요 ↻'); return homeChips(); }
+      if (/리셋|몇시/.test(t)) return aReset(CTX.country);
     }
     if (/상담원|상담사|사람연결|사람이랑|직원/.test(t)) return aAgent(q);
 
