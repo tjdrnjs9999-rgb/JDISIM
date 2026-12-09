@@ -31,6 +31,9 @@ input{width:100%;height:54px;border:1.5px solid var(--g300);border-radius:12px;p
 input:focus{border-color:var(--brand)}input.err{border-color:var(--bad)}
 .pin{font-family:var(--mono);letter-spacing:10px;font-size:24px;text-align:center}
 .hint{margin-top:8px;font-size:13px;color:var(--g500)}
+.more{margin-top:18px;border:1.5px dashed var(--g300);border-radius:12px;padding:14px;text-align:center;font-size:14px;color:var(--g800)}
+.more p{margin:0 0 10px}.more button{width:100%;height:46px;border:1.5px solid var(--brand);border-radius:10px;background:#fff;color:var(--brand);font:inherit;font-size:15px;font-weight:700;cursor:pointer}
+.more .cnt{display:block;margin-top:8px;font-size:12px;color:var(--g500)}
 .msg{margin-top:8px;font-size:13px;color:var(--bad);display:none}
 .sim{margin-top:14px;border:1px dashed var(--g300);border-radius:14px;padding:14px;display:flex;gap:14px;align-items:center}
 .sim svg{flex:none}.sim p{font-size:13px;color:var(--g700)}
@@ -79,6 +82,11 @@ footer{padding:20px;border-top:1px solid var(--g100);font-size:12px;color:var(--
         <input id="nm" autocomplete="name" placeholder="택배 받으신 분 이름">
       </div>
       <div class="field">
+        <label for="ph">휴대폰 번호</label>
+        <input id="ph" type="tel" inputmode="numeric" autocomplete="tel" maxlength="13" placeholder="010-0000-0000">
+        <div class="hint">유심 사용에 안내가 필요할 때만 연락드려요.</div>
+      </div>
+      <div class="field">
         <label for="l4">유심 번호 끝 5자리</label>
         <input id="l4" class="pin" inputmode="numeric" maxlength="5" placeholder="·····" autocomplete="off">
         <div class="msg" id="l4msg">번호를 다시 확인해 주세요. 유심 카드에 적힌 긴 번호의 마지막 5자리예요.</div>
@@ -95,7 +103,7 @@ footer{padding:20px;border-top:1px solid var(--g100);font-size:12px;color:var(--
       <label class="agree"><input type="checkbox" id="ag"><span><b>유심 번호를 입력해 등록하면 반품·환불이 안 돼요.</b> 반품은 미개봉 상품만 할 수 있어요.</span></label>
       <button class="btn" id="go" disabled>등록하기</button>
       <div class="msg" id="gomsg" style="text-align:center"></div>
-      <p class="note">등록은 유심 1장당 한 번만 할 수 있어요.</p>
+      <p class="note">유심을 여러 장 사셨다면 <b>한 장씩 모두</b> 등록해 주세요. (유심 1장당 한 번)</p>
     </section>
 
     <!-- ② 접수됨 -->
@@ -105,6 +113,7 @@ footer{padding:20px;border-top:1px solid var(--g100);font-size:12px;color:var(--
       <p class="d">출국 전까지 사용 준비를 마쳐 드려요.<br>준비가 끝나면 이 화면에 표시돼요.</p>
       <ol class="steps"><li class="ok" data-n="1">유심 등록 접수</li><li class="on" data-n="2">사용 준비 중</li><li data-n="3">현지 도착 후 유심 끼우기</li></ol>
       <div class="box"><div class="row"><span>상품</span><span id="wP"></span></div><div class="row"><span>유심 번호</span><span id="wN"></span></div><div class="row"><span>출국일</span><span id="wD"></span></div></div>
+      <div class="more"><p>유심을 여러 장 사셨나요? <b>한 장씩 모두</b> 등록해야 쓸 수 있어요.</p><button type="button" onclick="more()">＋ 유심 한 장 더 등록하기</button><span class="cnt"></span></div>
       <p class="note">이 창을 닫아도 괜찮아요. 설명서의 QR을 다시 찍으면 진행 상태를 볼 수 있어요.</p>
     </section>
 
@@ -116,6 +125,7 @@ footer{padding:20px;border-top:1px solid var(--g100);font-size:12px;color:var(--
       <ol class="steps"><li class="ok" data-n="1">유심 등록 접수</li><li class="ok" data-n="2">사용 준비 완료</li><li class="on" data-n="3">현지 도착 후 유심 끼우기</li></ol>
       <div class="box"><div class="row"><span>상품</span><span id="dP"></span></div><div class="row"><span>사용 기간</span><span>현지에서 처음 연결한 날부터</span></div></div>
       <div class="howto"><b>현지에서 이렇게 하세요</b><br>① 비행기에서 내리면 휴대폰을 끄고 유심을 바꿔 끼워요<br>② 켠 뒤 <b>설정 → 데이터 로밍 켜기</b><br>③ 1~3분 안에 연결돼요. 안 되면 비행기 모드를 한 번 켰다 꺼 보세요<br>한국 유심은 함께 드린 케이스에 잘 보관해 주세요.</div>
+      <div class="more"><p>유심을 여러 장 사셨나요? <b>한 장씩 모두</b> 등록해야 쓸 수 있어요.</p><button type="button" onclick="more()">＋ 유심 한 장 더 등록하기</button><span class="cnt"></span></div>
     </section>
 
     <!-- ④ 이미 등록됨 -->
@@ -149,16 +159,22 @@ function $(id){ return document.getElementById(id); }
 var RN = (P.match(/^RG-(TW|HK)/i) || [])[1];   // 대만·홍콩 = CMI 유심 실명 등록 필요
 if (RN) { var w = RN.toUpperCase() === 'TW' ? '대만' : '홍콩'; $('rnW').textContent = w; $('rnW2').textContent = w; $('rnR').textContent = w === '대만' ? 'Taiwan, China' : 'Hong Kong, China'; }
 function show(id){ ['sLoad','sBad','sForm','sWait','sDone','sDup'].forEach(function(s){ $(s).style.display = s === id ? 'block' : 'none'; }); $('rnBox').style.display = RN && (id === 'sWait' || id === 'sDone') ? 'block' : 'none'; window.scrollTo(0, 0); }
-function lsGet(){ try { return localStorage.getItem('ureg:' + P); } catch (e) { return null; } }
-function lsSet(v){ try { localStorage.setItem('ureg:' + P, v); } catch (e) {} }
+/* 2026-12-09 같은 상품을 여러 장 산 손님: 등록한 접수번호를 쉼표로 이어 보관(마지막 = 지금 보는 것). 전에는 하나만 기억하고 상태 화면만 보여 줘서 두 번째 유심을 등록할 길이 없었음 */
+function lsAll(){ try { return (localStorage.getItem('ureg:' + P) || '').split(',').filter(Boolean); } catch (e) { return []; } }
+function lsGet(){ var a = lsAll(); return a.length ? a[a.length - 1] : null; }
+function lsSet(v){ try { var a = lsAll().filter(function(x){ return x !== v; }); a.push(v); localStorage.setItem('ureg:' + P, a.slice(-20).join(',')); } catch (e) {} }
+var adding = false;
+function more(){ adding = true; $('l4').value = ''; $('ag').checked = false; chk(); show('sForm'); }
+function cnt(){ var n = lsAll().length, els = document.querySelectorAll('.more .cnt'); for (var i = 0; i < els.length; i++) els[i].textContent = n > 1 ? '이 휴대폰으로 등록한 유심 ' + n + '장' : ''; }
 function label(){ return PROD ? (PROD.label.replace(' 유심 ·', '') + ' · ' + PROD.spec.split(' · ')[0]) : ''; }
 function fmtD(d){ return d ? d.replace(/^(\d{4})-(\d{2})-(\d{2})$/, '$2월 $3일').replace(/^0/, '').replace('월 0', '월 ') : ''; }
 function paint(r){
+  cnt();
   if (r.state === 'done') { $('dP').textContent = label(); show('sDone'); clearInterval(timer); return; }
   $('wP').textContent = label(); $('wN').textContent = '····' + (r.l4 || ''); $('wD').textContent = fmtD(r.dep); show('sWait');
   if (!timer) timer = setInterval(poll, 30000);
 }
-function poll(){ var id = lsGet(); if (!id) return;
+function poll(){ var id = lsGet(); if (!id || adding) return;
   fetch(API + '&id=' + encodeURIComponent(id)).then(function(r){ return r.json(); }).then(function(j){ if (j && j.ok) paint(j); }).catch(function(){}); }
 function init(){
   if (!P) return show('sBad');
@@ -171,16 +187,18 @@ function init(){
     else show('sForm');
   }).catch(function(){ $('sBad').textContent = '연결이 원활하지 않아요. 잠시 후 다시 열어 주세요.'; show('sBad'); });
 }
-function chk(){ $('go').disabled = !($('nm').value.trim().length >= 2 && /^\d{5}$/.test($('l4').value) && $('dep').value && $('ag').checked); $('l4').classList.remove('err'); $('l4msg').style.display = 'none'; $('gomsg').style.display = 'none'; }
+function phv(){ return $('ph').value.replace(/\D/g, ''); }
+function chk(){ $('go').disabled = !($('nm').value.trim().length >= 2 && /^01\d{8,9}$/.test(phv()) && /^\d{5}$/.test($('l4').value) && $('dep').value && $('ag').checked); $('l4').classList.remove('err'); $('l4msg').style.display = 'none'; $('gomsg').style.display = 'none'; }
 $('nm').oninput = chk; $('dep').onchange = chk; $('ag').onchange = chk;
+$('ph').oninput = function(){ var d = phv().slice(0, 11); $('ph').value = d.length > 7 ? d.slice(0, 3) + '-' + d.slice(3, d.length - 4) + '-' + d.slice(-4) : (d.length > 3 ? d.slice(0, 3) + '-' + d.slice(3) : d); chk(); };
 $('l4').oninput = function(){ $('l4').value = $('l4').value.replace(/\D/g, '').slice(0, 5); chk(); };
 $('go').onclick = function(){
   var b = $('go'); b.disabled = true; b.textContent = '확인 중…';
-  fetch(API, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ reg: { p: P, name: $('nm').value.trim(), l5: $('l4').value, dep: $('dep').value, agree: $('ag').checked } }) })
+  fetch(API, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ reg: { p: P, name: $('nm').value.trim(), phone: phv(), l5: $('l4').value, dep: $('dep').value, agree: $('ag').checked } }) })
   .then(function(r){ return r.json().then(function(j){ return { s: r.status, j: j }; }); })
   .then(function(x){
     b.textContent = '등록하기'; b.disabled = false;
-    if (x.j && x.j.ok) { lsSet(x.j.id); return paint(x.j); }
+    if (x.j && x.j.ok) { adding = false; lsSet(x.j.id); return paint(x.j); }
     var e = (x.j && x.j.error) || '';
     if (e === 'nomatch') { $('l4').classList.add('err'); $('l4msg').style.display = 'block'; return; }
     if (e === 'dup') return show('sDup');
