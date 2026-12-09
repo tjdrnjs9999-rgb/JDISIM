@@ -1529,7 +1529,8 @@ if(/(^|\.)esimpartners\.co\.kr$/.test(location.hostname))location.replace("/star
   <script src="jdisim-compare.js?v=20260713" defer></script>
   <script src="jdisim-datacalc.js?v=20260713" defer></script>
   <script src="jd-devices.js?v=20260717b"></script>
-  <script src="app.js?v=20261203b"></script>
+  <script src="jd-search.js?v=20261209a"></script>
+  <script src="app.js?v=20261209a"></script>
   <!-- globe.js 로드 제거 (정본 §7-A-2): 지구본 섹션은 display:none 보존 -->
   <!-- 히어로 검색 프록시 (정본 §2-1): #heroSearchInput → 서제스트 → 스토어 검색 위임 -->
   <script>
@@ -1538,17 +1539,12 @@ if(/(^|\.)esimpartners\.co\.kr$/.test(location.hostname))location.replace("/star
       var sg = document.getElementById('heroSuggest');
       if (!inp || !sg) return;
       var FLAGS = {'일본':'🇯🇵','베트남':'🇻🇳','태국':'🇹🇭','대만':'🇹🇼','미국':'🇺🇸','중국':'🇨🇳','홍콩':'🇭🇰','싱가포르':'🇸🇬','말레이시아':'🇲🇾','인도네시아':'🇮🇩','필리핀':'🇵🇭','괌':'🇬🇺','사이판':'🇲🇵','호주':'🇦🇺','뉴질랜드':'🇳🇿','유럽':'🇪🇺','몰디브':'🇲🇻','몽골':'🇲🇳','라오스':'🇱🇦','캄보디아':'🇰🇭','인도':'🇮🇳','한국':'🇰🇷'};
-      function dataset() {
-        var d = window.PRODUCTS_DATA || [];
-        var map = {};
-        d.forEach(function (c) {
-          var name = c.country || '';
-          if (!name || name.length > 16 || name.indexOf('【') >= 0 || (name.match(/,/g) || []).length > 1) return;   // 11/25 감사: 다국가 국가 나열 제외
-          var price = Number(c.min_price) || 0;
-          if (!map[name]) map[name] = { name: name, price: price };
-          else if (price && (!map[name].price || price < map[name].price)) map[name].price = price;
-        });
-        return Object.keys(map).map(function (k) { return map[k]; });
+      // 추천 목록 (jd-search.js): 나라별 1줄·가까운 순. 다국가 상품은 '유럽 39개국 · 독일 포함'처럼 짧은 이름만 보인다 (12/9)
+      var cur = [];
+      function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (ch) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]; }); }
+      function sgRow(c, i) {
+        var fox = !c.pack && window.jdFoxThumb && window.jdFoxThumb(c.name);
+        return '<button type="button" class="jd-sg" data-i="' + i + '">' + (fox ? '<img class="fl" src="' + fox + '" alt="" style="width:28px;height:28px;border-radius:8px;object-fit:cover">' : '<span class="fl">' + (FLAGS[c.name] || '🌏') + '</span>') + '<b>' + esc(c.label) + '</b>' + (c.hint ? '<small style="margin-left:6px;font-size:12px;font-weight:600;color:#8B95A1;white-space:nowrap;">' + esc(c.hint) + '</small>' : '') + (c.price ? '<i>' + Number(c.price).toLocaleString() + '원부터</i>' : '') + '</button>';
       }
       function hide() { sg.classList.remove('on'); }
       function go(v) {
@@ -1561,20 +1557,21 @@ if(/(^|\.)esimpartners\.co\.kr$/.test(location.hostname))location.replace("/star
         if (si) { si.value = v; si.dispatchEvent(new KeyboardEvent('keyup', { key: 'Enter' })); }
       }
       function show(list) {
-        if (!list.length) return hide();
-        sg.innerHTML = list.slice(0, 6).map(function (c) {
-          return '<button type="button" class="jd-sg" data-c="' + c.name + '">' + (window.jdFoxThumb && window.jdFoxThumb(c.name) ? '<img class="fl" src="' + window.jdFoxThumb(c.name) + '" alt="" style="width:28px;height:28px;border-radius:8px;object-fit:cover">' : '<span class="fl">' + (FLAGS[c.name] || '🌏') + '</span>') + '<b>' + c.name + '</b>' + (c.price ? '<i>' + Number(c.price).toLocaleString() + '원부터</i>' : '') + '</button>';
-        }).join('');
+        cur = list || [];
+        if (!cur.length) return hide();
+        sg.innerHTML = cur.map(sgRow).join('');
         sg.classList.add('on');
         sg.querySelectorAll('.jd-sg').forEach(function (b) {
-          b.onclick = function () { inp.value = b.getAttribute('data-c'); go(inp.value); inp.blur(); };
+          b.onclick = function () {
+            var c = cur[+b.getAttribute('data-i')]; if (!c) return;
+            inp.value = c.pack ? c.label : c.name; go(inp.value); inp.blur();
+          };
         });
       }
       inp.addEventListener('input', function () {
         var v = inp.value.trim();
         if (!v) return hide();
-        var q = v.toLowerCase();
-        show(dataset().filter(function (c) { return c.name.toLowerCase().indexOf(q) !== -1; }));
+        show(window.jdSearch ? window.jdSearch.suggest(v, 6) : []);
       });
       inp.addEventListener('keydown', function (e) {
         if (e.key === 'Enter') { go(inp.value); inp.blur(); }
@@ -1688,22 +1685,26 @@ if(/(^|\.)esimpartners\.co\.kr$/.test(location.hostname))location.replace("/star
       var go = document.getElementById('storeSearchBtn');
       if (!inp || !sg) return;
       var FLAGS = {'일본':'\uD83C\uDDEF\uD83C\uDDF5','베트남':'\uD83C\uDDFB\uD83C\uDDF3','태국':'\uD83C\uDDF9\uD83C\uDDED','대만':'\uD83C\uDDF9\uD83C\uDDFC','미국':'\uD83C\uDDFA\uD83C\uDDF8','중국':'\uD83C\uDDE8\uD83C\uDDF3','홍콩':'\uD83C\uDDED\uD83C\uDDF0','싱가포르':'\uD83C\uDDF8\uD83C\uDDEC','말레이시아':'\uD83C\uDDF2\uD83C\uDDFE','인도네시아':'\uD83C\uDDEE\uD83C\uDDE9','필리핀':'\uD83C\uDDF5\uD83C\uDDED','괌':'\uD83C\uDDEC\uD83C\uDDFA','사이판':'\uD83C\uDDF2\uD83C\uDDF5','호주':'\uD83C\uDDE6\uD83C\uDDFA','뉴질랜드':'\uD83C\uDDF3\uD83C\uDDFF','유럽':'\uD83C\uDDEA\uD83C\uDDFA','몰디브':'\uD83C\uDDF2\uD83C\uDDFB','몽골':'\uD83C\uDDF2\uD83C\uDDF3','라오스':'\uD83C\uDDF1\uD83C\uDDE6','캄보디아':'\uD83C\uDDF0\uD83C\uDDED','인도':'\uD83C\uDDEE\uD83C\uDDF3','한국':'\uD83C\uDDF0\uD83C\uDDF7'};
-      function dataset(){
-        var d = window.productsData || window.PRODUCTS_DATA || [];
-        return d.map(function(c){ return { name: c.country || c.name || '', price: c.min_price || c.minPrice || 0 }; }).filter(function(c){ return c.name && c.name.length <= 16 && c.name.indexOf('【') < 0 && (c.name.match(/,/g) || []).length <= 1; });   // 11/25 감사: 다국가 국가 나열 제외
-      }
+      // 추천 목록 (jd-search.js): 나라별 1줄·가까운 순. 다국가 상품은 짧은 이름 + '독일 포함' (12/9)
+      var cur = [];
+      function esc(t){ return String(t == null ? '' : t).replace(/[&<>"']/g, function(ch){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]; }); }
       // (정본 §7-D-18) 미정의 renderStoreProducts 호출 제거 — app.js keyup(Enter) 핸들러에 위임
       var syncing = false;
       function doSearch(v){ if (syncing) return; syncing = true; try { inp.dispatchEvent(new KeyboardEvent('keyup', { key: 'Enter' })); } finally { syncing = false; } }
       function hide(){ sg.classList.remove('on'); }
       function show(list){
-        if (!list.length) return hide();
-        sg.innerHTML = list.slice(0, 6).map(function(c){
-          return '<button type="button" class="jd-sg" data-c="' + c.name + '">' + (window.jdFoxThumb && window.jdFoxThumb(c.name) ? '<img class="fl" src="' + window.jdFoxThumb(c.name) + '" alt="" style="width:28px;height:28px;border-radius:8px;object-fit:cover">' : '<span class="fl">' + (FLAGS[c.name] || '\uD83C\uDF0F') + '</span>') + '<b>' + c.name + '</b>' + (c.price ? '<i>' + Number(c.price).toLocaleString() + '\uC6D0\uBD80\uD130</i>' : '') + '</button>';
+        cur = list || [];
+        if (!cur.length) return hide();
+        sg.innerHTML = cur.map(function(c, i){
+          var fox = !c.pack && window.jdFoxThumb && window.jdFoxThumb(c.name);
+          return '<button type="button" class="jd-sg" data-i="' + i + '">' + (fox ? '<img class="fl" src="' + fox + '" alt="" style="width:28px;height:28px;border-radius:8px;object-fit:cover">' : '<span class="fl">' + (FLAGS[c.name] || '\uD83C\uDF0F') + '</span>') + '<b>' + esc(c.label) + '</b>' + (c.hint ? '<small style="margin-left:6px;font-size:12px;font-weight:600;color:#8B95A1;white-space:nowrap;">' + esc(c.hint) + '</small>' : '') + (c.price ? '<i>' + Number(c.price).toLocaleString() + '\uC6D0\uBD80\uD130</i>' : '') + '</button>';
         }).join('');
         sg.classList.add('on');
         sg.querySelectorAll('.jd-sg').forEach(function(b){
-          b.onclick = function(){ inp.value = b.getAttribute('data-c'); hide(); xb.style.display = 'block'; doSearch(inp.value); inp.blur(); };
+          b.onclick = function(){
+            var c = cur[+b.getAttribute('data-i')]; if (!c) return;
+            inp.value = c.pack ? c.label : c.name; hide(); xb.style.display = 'block'; doSearch(inp.value); inp.blur();
+          };
         });
       }
       inp.addEventListener('input', function(){
@@ -1711,8 +1712,7 @@ if(/(^|\.)esimpartners\.co\.kr$/.test(location.hostname))location.replace("/star
         xb.style.display = v ? 'block' : 'none';
         doSearch(v);
         if (!v) return hide();
-        var q = v.toLowerCase();
-        show(dataset().filter(function(c){ return c.name.toLowerCase().indexOf(q) !== -1; }));
+        show(window.jdSearch ? window.jdSearch.suggest(v, 6) : []);
       });
       inp.addEventListener('keydown', function(e){ if (e.key === 'Enter') { hide(); doSearch(inp.value); inp.blur(); } if (e.key === 'Escape') hide(); });
       xb.onclick = function(){ inp.value = ''; xb.style.display = 'none'; hide(); doSearch(''); inp.focus(); };

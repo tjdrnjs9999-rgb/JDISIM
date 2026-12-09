@@ -2667,6 +2667,7 @@ if(/(^|[.])esimpartners[.]co[.]kr$/.test(location.hostname))location.replace("/s
   <script src="speed-truth.js?v=20260718b" defer></script>
   <script src="jd-lowspeed.js?v=20261125a" defer></script>
   <script src="jd-fox.js?v=20261125a"></script>
+  <script src="jd-search.js?v=20261209a"></script>
   <script src="jd-devices.js?v=20260717b" defer></script>
   <script src="jd-precautions.js?v=20261203a" defer></script>
   <script src="jd-resets.js?v=20260715a" defer></script>
@@ -3212,6 +3213,12 @@ if(/(^|[.])esimpartners[.]co[.]kr$/.test(location.hostname))location.replace("/s
         if (ia !== ib) return ia - ib;
         return a.country.localeCompare(b.country, 'ko');
       });
+      // 검색 중이면 가까운 순(그 나라 상품 → 그 나라가 들어 있는 묶음, 나라 수 적은 것부터)으로 다시 줄 세움 (jd-search.js)
+      const JS = window.jdSearch;
+      if (lowercaseQuery && JS) {
+        sortedEntries.forEach(en => { en._m = JS.match(en.country, en.category, en.carriers, lowercaseQuery); });
+        sortedEntries.sort((a, b) => ((a._m ? a._m.s : 99) - (b._m ? b._m.s : 99)) || (a.minPrice - b.minPrice));
+      }
       sortedEntries.forEach(entry => {
         const countryName = entry.country;
 
@@ -3229,10 +3236,11 @@ if(/(^|[.])esimpartners[.]co[.]kr$/.test(location.hostname))location.replace("/s
         if (!matchFilter) return;
 
         // 검색: 국가명, 카테고리, 소속 통신사 전체에서 매칭
-        const matchesSearch = countryName.toLowerCase().includes(lowercaseQuery) ||
+        const matchesSearch = JS ? !!entry._m : (countryName.toLowerCase().includes(lowercaseQuery) ||
                               entry.category.toLowerCase().includes(lowercaseQuery) ||
-                              entry.carriers.some(c => c.toLowerCase().includes(lowercaseQuery));
-        if (searchQuery && !matchesSearch) return;
+                              entry.carriers.some(c => c.toLowerCase().includes(lowercaseQuery)));
+        if (lowercaseQuery && !matchesSearch) return;
+        const hitHint = (lowercaseQuery && JS) ? JS.hint(entry._m) : '';
 
         const flagSrc = foxThumb(countryName) || countryImg(countryName);
         const netArr = [...entry.nets];
@@ -3249,10 +3257,10 @@ if(/(^|[.])esimpartners[.]co[.]kr$/.test(location.hostname))location.replace("/s
         card.style.animationDelay = `${(listContainer.children.length % 8) * 45}ms`;
         card.onclick = () => openBottomSheet(countryName);
         card.innerHTML = `
-          <img src="${flagSrc}" class="store-card-img" loading="lazy" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src='images/global.jpg';}else{this.style.visibility='hidden';}" alt="${countryName}">
+          <img src="${flagSrc}" class="store-card-img" loading="lazy" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src='images/global.jpg';}else{this.style.visibility='hidden';}" alt="${displayCountryName(countryName)}">
           <div class="store-card-body">
             <h4 class="store-card-title">${displayCountryName(countryName)} eSIM${onlyLocal ? ' <span class="store-net-badge local">현지망</span>' : ''}${warnChip ? ` <span class="store-warn-badge">${warnChip}</span>` : ''}</h4>
-            <div class="store-card-meta">통신사 ${entry.carriers.length}곳 · 요금제 ${entry.planCount.toLocaleString()}종</div>
+            <div class="store-card-meta">${hitHint ? `<b style="color:#F1690D;font-weight:700;">${hitHint}</b> · ` : ''}통신사 ${entry.carriers.length}곳 · 요금제 ${entry.planCount.toLocaleString()}종</div>
           </div>
           <div class="store-card-price-row">
             <span class="store-card-price">${entry.minPrice.toLocaleString()}<em>원부터</em></span>
@@ -3321,7 +3329,7 @@ if(/(^|[.])esimpartners[.]co[.]kr$/.test(location.hostname))location.replace("/s
           .filter(c => (window.PRODUCTS_DATA || []).some(g => g.country === c));
         if (!arr.length) { row.style.display = 'none'; return; }
         row.style.display = 'flex';
-        box.innerHTML = arr.map(c => `<button class="recent-chip" type="button" onclick="openBottomSheet('${c}')">${c}</button>`).join('');
+        box.innerHTML = arr.map(c => `<button class="recent-chip" type="button" onclick="openBottomSheet('${c}')">${displayCountryName(c)}</button>`).join('');
       } catch (e) { /* 무시 */ }
     }
 
@@ -5646,14 +5654,14 @@ if(/(^|[.])esimpartners[.]co[.]kr$/.test(location.hostname))location.replace("/s
       const wrap = document.getElementById('mobileCountryChips');
       if (!wrap || !window.PRODUCTS_DATA) return;
       const countries = [...new Set(window.PRODUCTS_DATA.map(p => p.country))].slice(0, 14);
-      wrap.innerHTML = countries.map(c => `<div class="marquee-tag" data-country="${c}">${c}</div>`).join('');
+      wrap.innerHTML = countries.map(c => `<div class="marquee-tag" data-country="${c}">${displayCountryName(c)}</div>`).join('');
       wrap.addEventListener('click', (e) => {
         const tag = e.target.closest('.marquee-tag');
         if (!tag) return;
         const country = tag.getAttribute('data-country');
         switchNav('store');
         const input = document.getElementById('storeSearchInput');
-        if (input) input.value = country;
+        if (input) input.value = displayCountryName(country);
         renderStoreProducts('all', country);
       });
     }
@@ -5705,20 +5713,26 @@ if(/(^|[.])esimpartners[.]co[.]kr$/.test(location.hostname))location.replace("/s
       var go = document.getElementById('storeSearchBtn');
       if (!inp || !sg) return;
       var FLAGS = {'일본':'\uD83C\uDDEF\uD83C\uDDF5','베트남':'\uD83C\uDDFB\uD83C\uDDF3','태국':'\uD83C\uDDF9\uD83C\uDDED','대만':'\uD83C\uDDF9\uD83C\uDDFC','미국':'\uD83C\uDDFA\uD83C\uDDF8','중국':'\uD83C\uDDE8\uD83C\uDDF3','홍콩':'\uD83C\uDDED\uD83C\uDDF0','싱가포르':'\uD83C\uDDF8\uD83C\uDDEC','말레이시아':'\uD83C\uDDF2\uD83C\uDDFE','인도네시아':'\uD83C\uDDEE\uD83C\uDDE9','필리핀':'\uD83C\uDDF5\uD83C\uDDED','괌':'\uD83C\uDDEC\uD83C\uDDFA','사이판':'\uD83C\uDDF2\uD83C\uDDF5','호주':'\uD83C\uDDE6\uD83C\uDDFA','뉴질랜드':'\uD83C\uDDF3\uD83C\uDDFF','유럽':'\uD83C\uDDEA\uD83C\uDDFA','몰디브':'\uD83C\uDDF2\uD83C\uDDFB','몽골':'\uD83C\uDDF2\uD83C\uDDF3','라오스':'\uD83C\uDDF1\uD83C\uDDE6','캄보디아':'\uD83C\uDDF0\uD83C\uDDED','인도':'\uD83C\uDDEE\uD83C\uDDF3','한국':'\uD83C\uDDF0\uD83C\uDDF7'};
-      function dataset(){
-        var d = window.productsData || window.PRODUCTS_DATA || [];
-        return d.map(function(c){ return { name: c.country || c.name || '', price: c.min_price || c.minPrice || 0 }; }).filter(function(c){ return c.name; });
-      }
+      // 추천 목록 (jd-search.js): 나라별 1줄·가까운 순. 다국가 상품은 '유럽 39개국 · 독일 포함'처럼 짧은 이름만 보인다 (12/9 — 나라 목록 원문이 그대로 나오던 문제)
+      var cur = [];
+      function esc(t){ return String(t == null ? '' : t).replace(/[&<>"']/g, function(ch){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]; }); }
       function doSearch(v){ if (typeof renderStoreProducts === 'function') renderStoreProducts('all', v); }
       function hide(){ sg.classList.remove('on'); }
+      function fx(c){ try { return (!c.pack && typeof foxThumb === 'function' && foxThumb(c.name)) || ''; } catch (e) { return ''; } }
       function show(list){
-        if (!list.length) return hide();
-        sg.innerHTML = list.slice(0, 6).map(function(c){
-          return '<button type="button" class="jd-sg" data-c="' + c.name + '"><span class="fl">' + (FLAGS[c.name] || '\uD83C\uDF0F') + '</span><b>' + c.name + '</b>' + (c.price ? '<i>' + Number(c.price).toLocaleString() + '\uC6D0\uBD80\uD130</i>' : '') + '</button>';
+        cur = list || [];
+        if (!cur.length) return hide();
+        sg.innerHTML = cur.map(function(c, i){
+          return '<button type="button" class="jd-sg" data-i="' + i + '">' + (fx(c) ? '<img class="fl" src="' + fx(c) + '" alt="" style="width:28px;height:28px;border-radius:8px;object-fit:cover">' : '<span class="fl">' + (FLAGS[c.name] || '\uD83C\uDF0F') + '</span>') + '<b>' + esc(c.label) + '</b>' + (c.hint ? '<small style="margin-left:6px;font-size:0.75rem;font-weight:600;color:#8B95A1;white-space:nowrap;">' + esc(c.hint) + '</small>' : '') + (c.price ? '<i>' + Number(c.price).toLocaleString() + '\uC6D0\uBD80\uD130</i>' : '') + '</button>';
         }).join('');
         sg.classList.add('on');
         sg.querySelectorAll('.jd-sg').forEach(function(b){
-          b.onclick = function(){ inp.value = b.getAttribute('data-c'); hide(); xb.style.display = 'block'; doSearch(inp.value); inp.blur(); };
+          b.onclick = function(){
+            var c = cur[+b.getAttribute('data-i')]; if (!c) return;
+            hide(); inp.blur();
+            if (c.pack) { if (typeof openBottomSheet === 'function') openBottomSheet(c.name); return; }   // 다국가 상품은 검색어를 그대로 두고 바로 요금제 화면
+            inp.value = c.label; xb.style.display = 'block'; doSearch(c.name);
+          };
         });
       }
       inp.addEventListener('input', function(){
@@ -5726,8 +5740,7 @@ if(/(^|[.])esimpartners[.]co[.]kr$/.test(location.hostname))location.replace("/s
         xb.style.display = v ? 'block' : 'none';
         doSearch(v);
         if (!v) return hide();
-        var q = v.toLowerCase();
-        show(dataset().filter(function(c){ return c.name.toLowerCase().indexOf(q) !== -1; }));
+        show(window.jdSearch ? window.jdSearch.suggest(v, 6) : []);
       });
       inp.addEventListener('keydown', function(e){ if (e.key === 'Enter') { hide(); doSearch(inp.value); inp.blur(); } if (e.key === 'Escape') hide(); });
       xb.onclick = function(){ inp.value = ''; xb.style.display = 'none'; hide(); doSearch(''); inp.focus(); };

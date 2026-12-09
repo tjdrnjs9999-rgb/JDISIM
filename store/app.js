@@ -942,8 +942,10 @@ document.addEventListener('DOMContentLoaded', async () => {
     productGrid.innerHTML = '';
     
     // 먼저 필터링
+    const JSR = window.jdSearch;   // 나라 검색 공용 도구 (jd-search.js, 12/9)
     let filteredRaw = productsData.filter(p => {
       const matchCat = (currentCategory === 'ALL' || p.category === currentCategory);
+      if (searchQuery && JSR) return matchCat && !!JSR.match(p.country, p.category, [p.carrier], searchQuery);
       const isSingaporeSearch = searchQuery && (searchQuery.includes('싱가폴') || searchQuery.includes('싱가포르'));
       const matchesSingapore = isSingaporeSearch && (p.country.includes('싱가폴') || p.country.includes('싱가포르'));
       const matchSearch = (!searchQuery || 
@@ -974,6 +976,12 @@ document.addEventListener('DOMContentLoaded', async () => {
       return a.country.localeCompare(b.country, 'ko');
     });
 
+    // 검색 중이면 가까운 순으로: 그 나라 상품 → 그 나라가 들어 있는 묶음(나라 수 적은 것부터) → 지역 → 통신사
+    if (searchQuery && JSR) {
+      filteredCountries.forEach(g => { g._m = JSR.match(g.country, g.category, g.carriers.map(c => c.carrier), searchQuery); });
+      filteredCountries.sort((a, b) => ((a._m ? a._m.s : 99) - (b._m ? b._m.s : 99)) || (a.minPrice - b.minPrice));
+    }
+
     productCountNum.textContent = filteredCountries.length;
 
     if (filteredCountries.length === 0) {
@@ -991,13 +999,14 @@ document.addEventListener('DOMContentLoaded', async () => {
       const callsStr = g.carriers.some(c => String(c.calls || '').indexOf('가능') === 0) ? '통화 가능' : '데이터 전용';
       const mainNetworkType = g.network_types.has('로컬망') ? '로컬망' : '로밍망';
 
+      const hitHint = (searchQuery && JSR) ? JSR.hint(g._m) : '';   // 다국가 상품에 '독일 포함' 표시
       const card = document.createElement('article');
       card.className = 'product-card';
 
       const cardFox2 = window.jdFoxThumb(g.country), cardImgUrl2 = cardFox2 || getCountryImageUrl(g.country);
       card.innerHTML = `
         <div class="card-img-wrap${cardFox2 ? ' is-fox' : ''}">
-          ${cardImgUrl2 ? `<img src="${cardImgUrl2}" class="card-img" alt="${g.country} 여행지" loading="lazy" onerror="this.remove()">` : `<span class="card-flag">${jdFlagOf(g.country)}</span>`}
+          ${cardImgUrl2 ? `<img src="${cardImgUrl2}" class="card-img" alt="${window.jdCountryLabel(g.country)} 여행지" loading="lazy" onerror="this.remove()">` : `<span class="card-flag">${jdFlagOf(g.country)}</span>`}
           <div class="card-tags">
             <span class="card-tag ${mainNetworkType === '로컬망' ? 'local' : 'roaming'}">${mainNetworkType === '로컬망' ? '현지망' : '로밍망'}</span>
             ${g.has_unlimited ? '<span class="card-tag best">무제한</span>' : ''}
@@ -1006,6 +1015,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         <div class="card-body">
           <h3 class="card-title">${window.jdCountryLabel(g.country)} eSIM <span class="card-carrier">${carriersStr}</span></h3>
           <div class="card-specs">
+            ${hitHint ? `<span class="card-spec-item" style="color:#F1690D;font-weight:700;">${hitHint}</span>` : ''}
             <span class="card-spec-item">${speedsStr}</span>
             <span class="card-spec-item">${callsStr}</span>
             ${actChipHtml(g)}
@@ -3256,7 +3266,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     // 지구본/마퀴 공용: 국가명으로 스토어 이동
     window.jdisimGoCountry = function (country) {
       const input = document.getElementById('storeSearchInput');
-      if (input) input.value = country;
+      if (input) input.value = window.jdCountryLabel(country);   // 검색창에는 짧은 이름만(다국가 상품의 나라 목록 원문 노출 방지)
       searchQuery = String(country).toLowerCase();
       window.__globeSearch = true; // 지구본/전광판/마퀴에서 건 검색 표시
       switchView('store');
