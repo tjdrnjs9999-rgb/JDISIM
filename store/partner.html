@@ -542,7 +542,7 @@ function doIssue(){
 function usimCountries(){
   api('partner_usim_plans').then(function(j){
     window._uCts = j.countries || [];
-    $('usCt').innerHTML = '<option value="">국가 선택…</option>' + window._uCts.map(function(c){ return '<option value="' + esc(c.key) + '">' + esc(c.name) + ' (' + c.n + ')</option>'; }).join('');
+    $('usCt').innerHTML = '<option value="">국가 선택…</option>' + window._uCts.map(function(c){ return '<option value="' + esc(c.key) + '">' + esc(String(c.name).length > 34 ? String(c.name).slice(0, 34) + '…' : c.name) + ' (' + c.n + ')</option>'; }).join('');
   });
 }
 function usimPlans(){
