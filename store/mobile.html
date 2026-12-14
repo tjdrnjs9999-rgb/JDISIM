@@ -5372,6 +5372,8 @@ if(/(^|[.])esimpartners[.]co[.]kr$/.test(location.hostname))location.replace("/s
           const sb = document.getElementById('smartstoreAltBtn');
           if (sb) { sb.href = SMARTSTORE_URL; sb.style.display = 'flex'; }
         }
+        // 나라 페이지(/guide/<나라>)에서 넘어온 ?c=일본 → 그 나라 요금제 창을 바로 엶 (2026-12-14)
+        try { const _dc = new URLSearchParams(location.search).get('c'); if (_dc) setTimeout(function () { try { openBottomSheet(_dc); } catch (e) {} }, 700); } catch (e) {}
         // 새로고침/직접 진입 시 해시에 맞는 뷰로 시작
         const initView = location.hash.replace('#', '');
         if (initView === 'faq') { location.replace('guide.html#faq'); } // 구형 #faq 링크 호환

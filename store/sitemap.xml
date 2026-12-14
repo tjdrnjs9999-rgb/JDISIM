@@ -2,25 +2,72 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://jdisim.co.kr/</loc><lastmod>2026-09-07</lastmod></url>
   <url><loc>https://jdisim.co.kr/guide</loc><lastmod>2026-09-07</lastmod></url>
-  <url><loc>https://jdisim.co.kr/guide/countries</loc><lastmod>2026-09-07</lastmod></url>
   <url><loc>https://jdisim.co.kr/biz</loc><lastmod>2026-09-07</lastmod></url>
   <url><loc>https://jdisim.co.kr/care-plus</loc><lastmod>2026-09-07</lastmod></url>
   <url><loc>https://jdisim.co.kr/terms</loc><lastmod>2026-09-07</lastmod></url>
   <url><loc>https://jdisim.co.kr/privacy</loc><lastmod>2026-09-07</lastmod></url>
   <url><loc>https://jdisim.co.kr/refund</loc><lastmod>2026-09-07</lastmod></url>
   <url><loc>https://jdisim.co.kr/guide/dualsim</loc><lastmod>2026-09-07</lastmod></url>
-  <url><loc>https://jdisim.co.kr/guide/japan</loc><lastmod>2026-09-07</lastmod></url>
-  <url><loc>https://jdisim.co.kr/guide/vietnam</loc><lastmod>2026-09-07</lastmod></url>
-  <url><loc>https://jdisim.co.kr/guide/thailand</loc><lastmod>2026-09-07</lastmod></url>
-  <url><loc>https://jdisim.co.kr/guide/taiwan</loc><lastmod>2026-09-07</lastmod></url>
-  <url><loc>https://jdisim.co.kr/guide/china</loc><lastmod>2026-09-07</lastmod></url>
-  <url><loc>https://jdisim.co.kr/guide/hongkong</loc><lastmod>2026-09-07</lastmod></url>
-  <url><loc>https://jdisim.co.kr/guide/singapore</loc><lastmod>2026-09-07</lastmod></url>
-  <url><loc>https://jdisim.co.kr/guide/malaysia</loc><lastmod>2026-09-07</lastmod></url>
-  <url><loc>https://jdisim.co.kr/guide/philippines</loc><lastmod>2026-09-07</lastmod></url>
-  <url><loc>https://jdisim.co.kr/guide/indonesia</loc><lastmod>2026-09-07</lastmod></url>
-  <url><loc>https://jdisim.co.kr/guide/usa</loc><lastmod>2026-09-07</lastmod></url>
-  <url><loc>https://jdisim.co.kr/guide/guam</loc><lastmod>2026-09-07</lastmod></url>
-  <url><loc>https://jdisim.co.kr/guide/australia</loc><lastmod>2026-09-07</lastmod></url>
-  <url><loc>https://jdisim.co.kr/guide/turkiye</loc><lastmod>2026-09-07</lastmod></url>
+  <url><loc>https://jdisim.co.kr/guide/countries</loc><lastmod>2026-12-14</lastmod></url>
+  <url><loc>https://jdisim.co.kr/guide/japan</loc><lastmod>2026-12-14</lastmod></url>
+  <url><loc>https://jdisim.co.kr/guide/vietnam</loc><lastmod>2026-12-14</lastmod></url>
+  <url><loc>https://jdisim.co.kr/guide/thailand</loc><lastmod>2026-12-14</lastmod></url>
+  <url><loc>https://jdisim.co.kr/guide/taiwan</loc><lastmod>2026-12-14</lastmod></url>
+  <url><loc>https://jdisim.co.kr/guide/china</loc><lastmod>2026-12-14</lastmod></url>
+  <url><loc>https://jdisim.co.kr/guide/hongkong</loc><lastmod>2026-12-14</lastmod></url>
+  <url><loc>https://jdisim.co.kr/guide/singapore</loc><lastmod>2026-12-14</lastmod></url>
+  <url><loc>https://jdisim.co.kr/guide/malaysia</loc><lastmod>2026-12-14</lastmod></url>
+  <url><loc>https://jdisim.co.kr/guide/philippines</loc><lastmod>2026-12-14</lastmod></url>
+  <url><loc>https://jdisim.co.kr/guide/indonesia</loc><lastmod>2026-12-14</lastmod></url>
+  <url><loc>https://jdisim.co.kr/guide/usa</loc><lastmod>2026-12-14</lastmod></url>
+  <url><loc>https://jdisim.co.kr/guide/guam</loc><lastmod>2026-12-14</lastmod></url>
+  <url><loc>https://jdisim.co.kr/guide/australia</loc><lastmod>2026-12-14</lastmod></url>
+  <url><loc>https://jdisim.co.kr/guide/turkiye</loc><lastmod>2026-12-14</lastmod></url>
+  <url><loc>https://jdisim.co.kr/guide/korea</loc><lastmod>2026-12-14</lastmod></url>
+  <url><loc>https://jdisim.co.kr/guide/newzealand</loc><lastmod>2026-12-14</lastmod></url>
+  <url><loc>https://jdisim.co.kr/guide/cambodia</loc><lastmod>2026-12-14</lastmod></url>
+  <url><loc>https://jdisim.co.kr/guide/laos</loc><lastmod>2026-12-14</lastmod></url>
+  <url><loc>https://jdisim.co.kr/guide/india</loc><lastmod>2026-12-14</lastmod></url>
+  <url><loc>https://jdisim.co.kr/guide/mongolia</loc><lastmod>2026-12-14</lastmod></url>
+  <url><loc>https://jdisim.co.kr/guide/canada</loc><lastmod>2026-12-14</lastmod></url>
+  <url><loc>https://jdisim.co.kr/guide/mexico</loc><lastmod>2026-12-14</lastmod></url>
+  <url><loc>https://jdisim.co.kr/guide/brazil</loc><lastmod>2026-12-14</lastmod></url>
+  <url><loc>https://jdisim.co.kr/guide/maldives</loc><lastmod>2026-12-14</lastmod></url>
+  <url><loc>https://jdisim.co.kr/guide/srilanka</loc><lastmod>2026-12-14</lastmod></url>
+  <url><loc>https://jdisim.co.kr/guide/bangladesh</loc><lastmod>2026-12-14</lastmod></url>
+  <url><loc>https://jdisim.co.kr/guide/uae</loc><lastmod>2026-12-14</lastmod></url>
+  <url><loc>https://jdisim.co.kr/guide/saudi</loc><lastmod>2026-12-14</lastmod></url>
+  <url><loc>https://jdisim.co.kr/guide/oman</loc><lastmod>2026-12-14</lastmod></url>
+  <url><loc>https://jdisim.co.kr/guide/morocco</loc><lastmod>2026-12-14</lastmod></url>
+  <url><loc>https://jdisim.co.kr/guide/france</loc><lastmod>2026-12-14</lastmod></url>
+  <url><loc>https://jdisim.co.kr/guide/italy</loc><lastmod>2026-12-14</lastmod></url>
+  <url><loc>https://jdisim.co.kr/guide/spain</loc><lastmod>2026-12-14</lastmod></url>
+  <url><loc>https://jdisim.co.kr/guide/uk</loc><lastmod>2026-12-14</lastmod></url>
+  <url><loc>https://jdisim.co.kr/guide/germany</loc><lastmod>2026-12-14</lastmod></url>
+  <url><loc>https://jdisim.co.kr/guide/switzerland</loc><lastmod>2026-12-14</lastmod></url>
+  <url><loc>https://jdisim.co.kr/guide/austria</loc><lastmod>2026-12-14</lastmod></url>
+  <url><loc>https://jdisim.co.kr/guide/czech</loc><lastmod>2026-12-14</lastmod></url>
+  <url><loc>https://jdisim.co.kr/guide/hungary</loc><lastmod>2026-12-14</lastmod></url>
+  <url><loc>https://jdisim.co.kr/guide/croatia</loc><lastmod>2026-12-14</lastmod></url>
+  <url><loc>https://jdisim.co.kr/guide/greece</loc><lastmod>2026-12-14</lastmod></url>
+  <url><loc>https://jdisim.co.kr/guide/portugal</loc><lastmod>2026-12-14</lastmod></url>
+  <url><loc>https://jdisim.co.kr/guide/belgium</loc><lastmod>2026-12-14</lastmod></url>
+  <url><loc>https://jdisim.co.kr/guide/iceland</loc><lastmod>2026-12-14</lastmod></url>
+  <url><loc>https://jdisim.co.kr/guide/ireland</loc><lastmod>2026-12-14</lastmod></url>
+  <url><loc>https://jdisim.co.kr/guide/norway</loc><lastmod>2026-12-14</lastmod></url>
+  <url><loc>https://jdisim.co.kr/guide/sweden</loc><lastmod>2026-12-14</lastmod></url>
+  <url><loc>https://jdisim.co.kr/guide/denmark</loc><lastmod>2026-12-14</lastmod></url>
+  <url><loc>https://jdisim.co.kr/guide/finland</loc><lastmod>2026-12-14</lastmod></url>
+  <url><loc>https://jdisim.co.kr/guide/poland</loc><lastmod>2026-12-14</lastmod></url>
+  <url><loc>https://jdisim.co.kr/guide/romania</loc><lastmod>2026-12-14</lastmod></url>
+  <url><loc>https://jdisim.co.kr/guide/bulgaria</loc><lastmod>2026-12-14</lastmod></url>
+  <url><loc>https://jdisim.co.kr/guide/slovakia</loc><lastmod>2026-12-14</lastmod></url>
+  <url><loc>https://jdisim.co.kr/guide/slovenia</loc><lastmod>2026-12-14</lastmod></url>
+  <url><loc>https://jdisim.co.kr/guide/estonia</loc><lastmod>2026-12-14</lastmod></url>
+  <url><loc>https://jdisim.co.kr/guide/latvia</loc><lastmod>2026-12-14</lastmod></url>
+  <url><loc>https://jdisim.co.kr/guide/lithuania</loc><lastmod>2026-12-14</lastmod></url>
+  <url><loc>https://jdisim.co.kr/guide/luxembourg</loc><lastmod>2026-12-14</lastmod></url>
+  <url><loc>https://jdisim.co.kr/guide/malta</loc><lastmod>2026-12-14</lastmod></url>
+  <url><loc>https://jdisim.co.kr/guide/cyprus</loc><lastmod>2026-12-14</lastmod></url>
+  <url><loc>https://jdisim.co.kr/guide/liechtenstein</loc><lastmod>2026-12-14</lastmod></url>
 </urlset>

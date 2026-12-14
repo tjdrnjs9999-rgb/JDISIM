@@ -3154,6 +3154,20 @@ document.addEventListener('DOMContentLoaded', async () => {
     switchView(VALID_VIEWS.includes(v) ? v : 'home');
     suppressHistory = false;
   });
+  // 나라 페이지(/guide/<나라>)에서 넘어온 ?c=일본 → 그 나라 요금제 창을 바로 엶 (2026-12-14)
+  (function jdDeepCountry() {
+    try {
+      const c = new URLSearchParams(location.search).get('c'); if (!c) return;
+      const tryOpen = function (n) {
+        const list = (window.PRODUCTS_DATA || []).filter(function (p) { return p.country === c; });
+        if (!list.length) { if (n < 20) setTimeout(function () { tryOpen(n + 1); }, 300); return; }
+        let best = list[0], m = Infinity;
+        list.forEach(function (x) { const v = typeof x.min_price === 'number' ? x.min_price : Infinity; if (v < m) { m = v; best = x; } });
+        openModal(best);
+      };
+      setTimeout(function () { tryOpen(0); }, 700);
+    } catch (e) {}
+  })();
   // 새로고침/링크 직접 진입 시 해시에 맞는 뷰로 시작
   (function restoreFromHash() {
     const v = location.hash.replace('#', '');
