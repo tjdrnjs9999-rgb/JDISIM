@@ -1775,9 +1775,6 @@ document.addEventListener('DOMContentLoaded', async () => {
       list.push("<strong>홍콩 실명 등록 필수:</strong> 홍콩 법에 따라 홍콩에서 쓰려면 여권으로 실명 등록을 마쳐야 데이터가 연결돼요. 출국 전 <b>global.cmlink.com/en/real-name</b> 에서 미리 하거나, 현지에서 받은 문자 링크로 등록해 주세요. (마카오·중국에서만 쓰면 필요 없어요)");
     }
 
-    if (['china telecom', '중국/china telecom,홍콩/china telecom hk/hkt,마카오/china telecom macau'].indexOf(normalizedCarrier.trim()) !== -1) {   // 11/28 접속 설정 CTExcel — 조이텔 앱 호환 표(챗GPT·틱톡 불가)
-      list.push("<strong>챗GPT·틱톡 사용 불가:</strong> 이 통신사(차이나텔레콤) 요금제는 챗GPT와 틱톡에 접속할 수 없어요.");
-    }
 
     if (normalizedCountry.includes('러시아') && normalizedCarrier.trim() === 'vimpelcom(beeline)') {   // 12/1 러시아 로밍망만 — 2025-10 부터 외국 유심·이심 24시간 차단
       list.push("<strong>도착 후 24시간 데이터 제한:</strong> 러시아 현지 정책상 해외 이심이 현지 통신망에 처음 연결된 뒤 24시간 동안 데이터가 안 될 수 있어요. 24시간이 지난 뒤에도 연결되지 않는 경우가 있어요. 기다리는 동안 이심을 지우거나 통신사를 직접 바꾸지 마세요.");
