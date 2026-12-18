@@ -11,11 +11,12 @@
 <meta name="description" content="현지에 도착했는데 여행 eSIM 데이터가 안 터질 때 확인할 설정. 아이폰 3가지, 갤럭시 4가지를 실제 설정 화면으로 보여 드려요.">
 <meta property="og:title" content="해외에서 eSIM 데이터가 안 될 때 — 아이폰·갤럭시 설정 확인 | JDISIM">
 <meta property="og:description" content="현지에 도착했는데 여행 eSIM 데이터가 안 터질 때 확인할 설정. 아이폰 3가지, 갤럭시 4가지를 실제 설정 화면으로 보여 드려요.">
-<meta property="og:image" content="https://jdisim.co.kr/guide/img/setup_iphone_1218.jpg">
+<meta property="og:image" content="https://jdisim.co.kr/guide/img/setup_iphone_1218b.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;800&family=Noto+Sans+KR:wght@400;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../sub.css?v=20260715a">
-<style>.shot{display:block;width:100%;max-width:520px;margin:14px auto 6px;border-radius:18px}.pick{display:flex;gap:8px;margin:14px 0 4px}.pick a{flex:1;text-align:center;padding:13px 8px;border-radius:12px;border:1px solid #FFD2B8;background:#FFF4EC;color:#B04A06;font-weight:800;text-decoration:none}</style>
+<style>.shot{display:block;width:100%;max-width:520px;margin:14px auto 6px;border-radius:18px}.pick{display:flex;gap:8px;margin:14px 0 4px}.pick a{flex:1;text-align:center;padding:13px 8px;border-radius:12px;border:1px solid #FFD2B8;background:#FFF4EC;color:#B04A06;font-weight:800;text-decoration:none}.ask{display:none;margin:22px 0 6px}.ask h2{margin:0 0 14px;text-align:center}.ask .pick a{padding:26px 8px;font-size:19px;border-radius:16px}.ask .pick a b{display:block;font-size:30px;margin-bottom:6px}.js .ask{display:block}.js .dev,.js .common{display:none}.js.d-iphone #dev-iphone,.js.d-galaxy #dev-galaxy,.js.d-iphone .common,.js.d-galaxy .common{display:block}.js.d-iphone .ask,.js.d-galaxy .ask,.js .pick0{display:none}.swap{display:none;margin:4px 0 0;font-size:14px}.js.d-iphone .swap,.js.d-galaxy .swap{display:block}.swap a{color:#B04A06;font-weight:700}</style>
+<script>document.documentElement.className+=" js"</script>
 </head>
 <body>
 <div class="wrap">
@@ -28,16 +29,23 @@
   <h1>해외에서 데이터가 안 되면, 이것만 확인하세요</h1>
   <p class="lead">eSIM은 설치했는데 현지에서 인터넷이 안 될 때는 대부분 설정 한두 개가 원인이에요. <strong>실제 설정 화면</strong>을 보면서 순서대로 맞춰 보세요.</p>
 
-  <div class="pick"><a href="#iphone">아이폰</a><a href="#galaxy">갤럭시</a></div>
+  <div class="pick pick0"><a href="#iphone">아이폰</a><a href="#galaxy">갤럭시</a></div>
 
+  <div class="ask"><h2>기종이 무엇인가요?</h2><div class="pick"><a href="#iphone" data-d="iphone"><b>🍎</b>아이폰</a><a href="#galaxy" data-d="galaxy"><b>🤖</b>갤럭시</a></div></div>
+  <p class="swap"><a href="#" data-d="">← 다른 기종 보기</a></p>
+
+  <div class="dev" id="dev-iphone">
   <h2 id="iphone">아이폰 — 3가지</h2>
   <ol class="steps">
     <li><strong>설정 → 셀룰러 → 셀룰러 데이터</strong>를 여행용 eSIM으로 선택 (「셀룰러 데이터 전환 허용」은 끄기)</li>
     <li><strong>설정 → 셀룰러 → 메인(한국 번호)</strong>의 데이터 로밍 끄기 — 한국 통신사 로밍 요금을 막아요</li>
     <li><strong>설정 → 셀룰러 → 여행용 eSIM</strong>의 「이 회선 켜기」와 「데이터 로밍」 켜기</li>
   </ol>
-  <img class="shot" src="img/setup_iphone_1218.jpg" alt="아이폰 셀룰러 설정 화면에서 확인할 3가지: 셀룰러 데이터를 여행용 eSIM으로, 메인 회선 데이터 로밍 끄기, 여행용 eSIM 회선과 데이터 로밍 켜기" loading="lazy">
+  <p><strong>통화·문자는 한국 회선으로</strong> — <strong>설정 → 셀룰러 → 기본 음성 회선</strong>을 메인(한국 번호)으로 두면 한국에서 오는 전화나 문자를 받고 보낼 수 있어요. 로밍 요금은 따로 부과돼요.</p>
+  <img class="shot" src="img/setup_iphone_1218b.jpg" alt="아이폰 셀룰러 설정 화면에서 확인할 3가지: 셀룰러 데이터를 여행용 eSIM으로, 메인 회선 데이터 로밍 끄기, 여행용 eSIM 회선과 데이터 로밍 켜기. 통화·문자는 기본 음성 회선을 한국 번호로" loading="lazy">
+  </div>
 
+  <div class="dev" id="dev-galaxy">
   <h2 id="galaxy">갤럭시 — 4가지</h2>
   <ol class="steps">
     <li><strong>설정 → 연결 → SIM 관리자</strong>에서 여행용 eSIM 켜기</li>
@@ -45,8 +53,11 @@
     <li><strong>데이터 전환</strong> 끄기 — 켜 두면 한국 유심으로 넘어가 로밍 요금이 나올 수 있어요</li>
     <li><strong>설정 → 연결 → 해외 로밍</strong>에서 여행용 eSIM의 데이터 로밍 켜기</li>
   </ol>
-  <img class="shot" src="img/setup_galaxy_1218.jpg" alt="갤럭시 SIM 관리자와 해외 로밍 화면에서 확인할 4가지: 여행용 eSIM 켜기, 모바일 데이터를 여행용 eSIM으로, 데이터 전환 끄기, 여행용 eSIM 데이터 로밍 켜기" loading="lazy">
+  <p><strong>통화·문자는 한국 회선으로</strong> — <strong>설정 → 연결 → SIM 관리자 → 주 사용 SIM 카드</strong>에서 통화와 메시지를 한국 번호 쪽으로 두면 한국에서 오는 전화나 문자를 받고 보낼 수 있어요. 로밍 요금은 따로 부과돼요.</p>
+  <img class="shot" src="img/setup_galaxy_1218b.jpg" alt="갤럭시 SIM 관리자와 해외 로밍 화면에서 확인할 4가지: 여행용 eSIM 켜기, 모바일 데이터를 여행용 eSIM으로, 데이터 전환 끄기, 여행용 eSIM 데이터 로밍 켜기. 통화·메시지는 한국 번호로" loading="lazy">
+  </div>
 
+  <div class="common">
   <div class="callout">⚠️ 알아두세요<br>
   • 설치한 eSIM은 여행이 끝날 때까지 <strong>삭제하지 마세요.</strong><br>
   • 설정을 맞춘 뒤에도 안 되면 <strong>비행기 모드를 켰다 꺼</strong> 보세요. 연결까지 1~3분 걸릴 수 있어요.<br>
@@ -56,6 +67,11 @@
   <p>카카오톡 상담으로 지금 화면을 캡처해 보내 주세요. 바로 도와드려요.</p>
   <a class="cta" href="https://pf.kakao.com/_GSixcn/chat" target="_blank" rel="noopener">카카오톡 상담하기</a>
   <a class="cta ghost" href="dualsim.html">한국 인증문자 그대로 받는 법 (듀얼심)</a>
+  </div>
 </div>
+<script>(function(){var r=document.documentElement;function set(d,push){r.className=r.className.replace(/ ?d-\w+/g,"")+(d?" d-"+d:"");if(push){try{history.pushState(null,"",d?"#"+d:location.pathname)}catch(e){}window.scrollTo(0,0)}}
+function fromHash(){var h=location.hash.replace("#","");set(h==="iphone"||h==="galaxy"?h:"",false)}
+document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a[data-d]");if(!a)return;e.preventDefault();set(a.getAttribute("data-d"),true)});
+window.addEventListener("popstate",fromHash);window.addEventListener("hashchange",fromHash);fromHash()})();</script>
 </body>
 </html>
