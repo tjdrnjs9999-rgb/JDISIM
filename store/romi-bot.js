@@ -253,15 +253,15 @@
     }
     var w = typing();
     fetch(CARE.replace('/api/esim', '/api/ai'), { method:'POST', headers:{'Content-Type':'application/json'},
-      body: JSON.stringify({ q: q, history: HIST.slice(0, -1), name: USERINFO.nm, phone: USERINFO.ph, country: CTX.country || '', from: isMobilePage ? 'mobile' : 'pc' }) })
+      body: JSON.stringify({ q: q, history: HIST.slice(0, -1), name: USERINFO.nm, phone: USERINFO.ph, country: CTX.country || '', from: isMobilePage ? 'mobile' : 'pc', live: 1 }) })
       .then(function(r){ return r.json(); })
       .then(function(d){
         if (d.reply && !d.escalate) { w.innerHTML = esc0(d.reply); track('bot', d.reply); feedback(q, d.reply); homeChips(); return; }
         if (d.reply && d.escalate) { w.innerHTML = esc0(d.reply); }
         else { w.innerHTML = '이 질문은 담당자가 직접 도와드리는 게 정확해요. 연결해 드릴게요!'; }
-        offerHuman(q);
+        autoHuman(q);
       })
-      .catch(function(){ w.innerHTML = '지금 바로 담당자에게 연결해 드릴게요!'; offerHuman(q); });
+      .catch(function(){ w.innerHTML = '지금 바로 담당자에게 연결해 드릴게요!'; autoHuman(q); });
   }
   function esc0(t){ var d=document.createElement('div'); d.textContent=t; return d.innerHTML.replace(/\n/g,'<br>'); }
   function feedback(q, a){
@@ -278,6 +278,28 @@
     bs[1].onclick = function(){ send(false); };
     body.appendChild(w); scrollDn();
   }
+  // 12/18 로미가 못 푼 질문 = 상담 방을 바로 열고(어드민 라이브 탭에 뜸) 연락처를 받는다 — 전에는 번호 없이 인박스에만 적혀 답할 길이 없었음
+  function autoHuman(q){
+    if (LIVE.id) { askPhone(); return; }
+    startLive(q || '', function(ok){ if (ok) askPhone(); });
+  }
+  function askPhone(){
+    if (!LIVE.id || LIVE.asked) return; LIVE.asked = 1;
+    bot('창을 닫으셔도 답을 받으실 수 있게 <strong>연락받을 휴대폰 번호</strong>를 남겨 주세요 📮');
+    var f = document.createElement('div'); f.className = 'rb-form';
+    f.innerHTML = '<input type="tel" placeholder="01012345678" value="' + (USERINFO.ph || '') + '"><button>남기기</button>';
+    body.appendChild(f); scrollDn();
+    f.querySelector('button').onclick = function(){
+      var ph = f.querySelector('input').value.replace(/[^0-9]/g, '');
+      if (ph.length < 10 || ph.length > 11) { bot('휴대폰 번호를 다시 확인해 주세요!'); return; }
+      f.remove();
+      fetch(CARE.replace('/api/esim', '/api/chat'), { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ op: 'phone', id: LIVE.id, phone: ph, from: isMobilePage ? 'mobile' : 'pc' }) })
+        .then(function(r){ if (!r.ok) throw 0; bot('✅ 번호를 남겼어요. 여기로 답이 오고, 자리를 비우시면 남기신 번호로 연락드릴게요.'); })
+        .catch(function(){ bot('번호 저장이 잠시 안 되네요 — 카톡으로 남겨 주시면 바로 도와드릴게요!\n<a href="' + KAKAO + '" target="_blank" rel="noopener">💬 카톡 상담 열기 →</a>'); });
+    };
+    chips([['💬 카톡으로 상담', function(){ me('카톡 상담'); bot('<a href="' + KAKAO + '" target="_blank" rel="noopener">💬 카톡 상담 열기 →</a>'); }]]);
+  }
   function offerHuman(pre){
     chips([
       ['🗨️ 여기서 바로 실시간 상담', function(){ startLive(pre || ''); }],
@@ -287,9 +309,10 @@
   }
 
   // ══ 라이브 상담: 이 창에서 사장님과 직접 대화 ══
-  var LIVE = { id: sessionStorage.getItem('rb_live') || '', timer: null, seen: 0 };
-  function startLive(pre){
-    if (LIVE.id) { bot('이미 상담이 연결돼 있어요! 아래에 이어서 입력해 주세요 🦊'); return; }
+  var LIVE = { id: '', timer: null, seen: 0 };
+  try { LIVE.id = localStorage.getItem('rb_live') || ''; } catch(e){}   // 12/18 창을 닫았다 다시 와도 답을 볼 수 있게(서버 24시간 뒤 삭제)
+  function startLive(pre, cb){
+    if (LIVE.id) { bot('이미 상담이 연결돼 있어요! 아래에 이어서 입력해 주세요 🦊'); if (cb) cb(true); return; }
     var w = typing();
     fetch(CARE.replace('/api/esim', '/api/chat'), { method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ op: 'open', q: pre || '상담 요청', name: USERINFO.nm, phone: USERINFO.ph }) })
@@ -297,11 +320,11 @@
       .then(function(d){
         if (!d.id) throw 0;
         LIVE.id = d.id; LIVE.seen = 1;
-        try { sessionStorage.setItem('rb_live', d.id); } catch(e){}
+        try { localStorage.setItem('rb_live', d.id); } catch(e){}
         w.innerHTML = '🗨️ <strong>상담원을 호출했어요!</strong> 보통 몇 분 안에 여기로 답변이 와요.\n기다리는 동안 아래에 상황을 더 적어주셔도 좋아요.\n\n<span style="font-size:.7rem;color:#94a3b8;">· 이 대화는 개인정보 보호를 위해 <strong>24시간 후 자동 삭제</strong>돼요\n· 창을 닫아도 다시 열면 이어져요</span>';
-        pollLive();
+        pollLive(); if (cb) cb(true);
       })
-      .catch(function(){ w.innerHTML = '연결이 잠시 어렵네요 — 카톡으로 도와드릴게요!\n<a href="' + KAKAO + '" target="_blank" rel="noopener">💬 카톡 상담 열기 →</a>'; homeChips(); });
+      .catch(function(){ if (cb) cb(false); w.innerHTML = '연결이 잠시 어렵네요 — 카톡으로 도와드릴게요!\n<a href="' + KAKAO + '" target="_blank" rel="noopener">💬 카톡 상담 열기 →</a>'; homeChips(); });
   }
   function pollLive(){
     if (!LIVE.id) return;
@@ -321,8 +344,8 @@
       .catch(function(){ LIVE.timer = setTimeout(pollLive, 8000); });
   }
   function endLiveUI(msg){
-    clearTimeout(LIVE.timer); LIVE.id = ''; LIVE.seen = 0;
-    try { sessionStorage.removeItem('rb_live'); } catch(e){}
+    clearTimeout(LIVE.timer); LIVE.id = ''; LIVE.seen = 0; LIVE.asked = 0;
+    try { localStorage.removeItem('rb_live'); } catch(e){}
     bot(msg); homeChips();
   }
 
