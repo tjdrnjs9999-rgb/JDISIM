@@ -5202,6 +5202,7 @@ if(/(^|[.])esimpartners[.]co[.]kr$/.test(location.hostname))location.replace("/s
       if (!name || !phone) { alert("이름과 연락처를 입력해 주세요."); return; }
 
       const np = phone.replace(/[^0-9]/g, '');
+      window._ordSearchPhone = np;   // 비회원 환불 본인 확인용 (2026-12-18)
       // 저장 키는 esim_orders (기존 jdisim_orders 조회는 저장 키와 달라 항상 빈 결과였던 버그 — 수정)
       const saved = JSON.parse(localStorage.getItem('esim_orders') || '[]');
       const localMatched = saved.filter(o => (o.buyerName || '') === name && String(o.phone || '').replace(/[^0-9]/g, '') === np);
@@ -5220,6 +5221,35 @@ if(/(^|[.])esimpartners[.]co[.]kr$/.test(location.hostname))location.replace("/s
         return;
       }
       renderOrderCards(localMatched);
+    }
+
+    // 💸 비회원 환불 (2026-12-18): 조회에 쓴 번호로 인증번호를 보내 본인 확인 → 서버가 발급 여부 판단 → 발급 전이면 자동 환불
+    function guestRefund(orderCode, bt) {
+      var phone = window._ordSearchPhone || '';
+      if (!phone) { alert('주문을 다시 조회해 주세요.'); return; }
+      if (!confirm('이 주문을 취소하고 환불받을까요?\n\n본인 확인을 위해 ' + phone.slice(0, 3) + '-****-' + phone.slice(-4) + ' 번호로 인증번호를 보내요.\n취소하면 받으신 발급 링크는 사용할 수 없어요.')) return;
+      var post = function (b) { return fetch(MEMBER_API, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(b) }).then(function (r) { return r.json(); }); };
+      var reset = function () { bt.disabled = false; bt.textContent = '환불하기 (휴대폰 인증)'; };
+      bt.disabled = true; bt.textContent = '인증번호 보내는 중…';
+      post({ action: 'send', phone: phone }).then(function (j) {
+        if (!j || !j.ok) { alert((j && j.error) || '인증번호를 보내지 못했어요. 잠시 뒤 다시 눌러 주세요.'); reset(); return; }
+        var code = prompt('카카오톡(또는 문자)으로 받은 인증번호 6자리를 입력해 주세요.');
+        if (!code) { reset(); return; }
+        bt.textContent = '확인 중…';
+        return post({ action: 'verify', phone: phone, code: code }).then(function (v) {
+          if (!v || !v.token) { alert((v && v.error) || '인증번호가 달라요.'); reset(); return; }
+          return fetch(MEMBER_API, { method: 'POST', headers: { 'content-type': 'application/json', Authorization: 'Bearer ' + v.token }, body: JSON.stringify({ action: 'refund', orderCode: orderCode }) })
+            .then(function (r) { return r.json(); }).then(function (x) {
+              if (x && x.ok) { alert('환불 처리됐어요.\n' + Number(x.amount || 0).toLocaleString() + '원이 결제하신 수단으로 취소돼요. (카드사·간편결제에 따라 며칠 걸릴 수 있어요)'); bt.textContent = '환불 완료'; return; }
+              var e = (x && x.error) || '';
+              alert(e === 'issued' || e === 'issued_race' ? '이미 발급하기를 누른 주문이라 환불이 어려워요.\n이용 중 문제가 있으면 카카오톡으로 문의해 주세요.'
+                : e === 'already_refunded' || e === 'not_paid' ? '이미 취소된 주문이에요.'
+                : e === 'too_many' ? '오늘은 더 취소할 수 없어요. 카카오톡으로 문의해 주세요.'
+                : '지금은 자동 환불이 안 돼요. 카카오톡으로 문의해 주시면 바로 도와드릴게요.');
+              reset();
+            });
+        });
+      }).catch(function () { alert('연결이 불안정해요. 잠시 뒤 다시 눌러 주세요.'); reset(); });
     }
 
     function renderOrderCards(filtered) {
@@ -5284,7 +5314,8 @@ if(/(^|[.])esimpartners[.]co[.]kr$/.test(location.hostname))location.replace("/s
           : `
           ${issueUrl ? `
           <a href="${issueUrl}" style="display:block;text-align:center;padding:14px;border-radius:12px;background:#F1690D;color:#fff;font-weight:700;font-size:0.84375rem;text-decoration:none;margin-bottom:8px;">지금 QR 발급받기 — 원하는 시점에 발급하세요</a>
-          <div style="font-size:0.75rem;color:#6B7684;line-height:1.55;">발급 전에는 100% 환불 가능 · 발급 후 취소 불가 · 사용일은 현지 활성화부터 카운트</div>`
+          <div style="font-size:0.75rem;color:#6B7684;line-height:1.55;">발급 전에는 100% 환불 가능 · 발급 후 취소 불가 · 사용일은 현지 활성화부터 카운트</div>
+          <button type="button" onclick="guestRefund('${o.orderCode}', this)" style="display:block;width:100%;margin-top:9px;padding:10px;border:1px solid #D1D6DB;border-radius:10px;background:#fff;font-family:inherit;font-size:0.75rem;font-weight:700;color:#4E5968;cursor:pointer;">환불하기 (휴대폰 인증)</button>`
           : `
           <div style="background:#FFF7E6;border:none;border-radius:12px;padding:12px 13px;font-size:0.75rem;font-weight:500;color:#935A00;line-height:1.6;">발급 정보를 준비하고 있어요 — 준비되면 <strong>카카오톡으로 발급 링크</strong>를 보내드려요. 링크가 안 왔다면 아래로 문의해 주세요.</div>
           <button type="button" onclick="navigator.clipboard&&navigator.clipboard.writeText('[발급 링크 요청] 주문번호: ${o.orderCode}');window.open('https://pf.kakao.com/_GSixcn/chat','_blank');"
