@@ -6069,6 +6069,17 @@ if(/(^|[.])esimpartners[.]co[.]kr$/.test(location.hostname))location.replace("/s
         +   '<button type="button" data-m-redeem style="flex-shrink:0;height:42px;padding:0 16px;border:none;border-radius:10px;background:#191F28;color:#fff;font-family:inherit;font-size:0.84375rem;font-weight:700;cursor:pointer;">등록</button>'
         + '</div>'
         + '<div id="mPromoMsg" style="display:none;margin-top:6px;font-size:0.75rem;font-weight:600;color:#D92222;"></div></div>';
+      // 💸 자사몰 결제 주문 + 환불하기 (2026-12-18) — 누르면 서버가 판단: 발급 전이면 바로 환불, 발급했으면 안 된다고 안내
+      var pend = me.pendingOrders || [];
+      if (pend.length) html += '<div style="margin:0 12px 7px;font-size:0.84375rem;font-weight:700;color:#191F28;">최근 결제</div>';
+      pend.forEach(function (o) {
+        var done = o.state === 'refunded' || o.state === 'canceled';
+        html += '<div style="display:flex;align-items:center;gap:10px;margin:0 12px 9px;padding:11px 13px;background:#fff;border:1px solid #E5E8EB;border-radius:12px;">'
+          + '<span style="flex:1;min-width:0;"><b style="font-size:0.84375rem;color:#191F28;">' + esc(o.name || '주문') + '</b>'
+          + '<span style="display:block;font-size:0.75rem;font-weight:500;color:#6B7684;margin-top:1px;">' + Number(o.price || 0).toLocaleString() + '원 · ' + esc(o.at || '') + ' · ' + (done ? '취소됨' : o.state === 'issued' ? '발급 완료' : '발급 전') + '</span></span>'
+          + (done ? '' : '<button type="button" data-m-refund="' + esc(o.orderCode) + '" data-amt="' + Number(o.price || 0) + '" style="flex-shrink:0;border:1px solid #D1D6DB;background:#fff;color:#4E5968;font-family:inherit;font-size:0.75rem;font-weight:700;padding:8px 12px;border-radius:8px;cursor:pointer;">환불하기</button>')
+          + '</div>';
+      });
       // 주문 목록 (케어링크 = 기기 무관 서버 URL!)
       orders.slice(0, 5).forEach(function (o) {
         html += '<div style="display:flex;align-items:center;gap:10px;margin:0 12px 9px;padding:11px 13px;background:#fff;border:1px solid #E5E8EB;border-radius:12px;">'
@@ -6104,6 +6115,25 @@ if(/(^|[.])esimpartners[.]co[.]kr$/.test(location.hostname))location.replace("/s
       if (pbtn) pbtn.addEventListener('click', function () { doRedeem(pin.value); });
       if (pin) pin.addEventListener('keydown', function (e) { if (e.key === 'Enter') doRedeem(pin.value); });
       try { var pend = localStorage.getItem('jd_promo'); if (pend) { if (pin) pin.value = pend; doRedeem(pend); } } catch (e) {}
+      Array.prototype.forEach.call(zone.querySelectorAll('[data-m-refund]'), function (bt) {
+        bt.onclick = function () {
+          if (!confirm('이 주문을 취소하고 환불받을까요?\n\n결제 금액 ' + Number(bt.getAttribute('data-amt')).toLocaleString() + '원\n취소하면 받으신 발급 링크는 사용할 수 없어요.')) return;
+          bt.disabled = true; bt.textContent = '확인 중…';
+          fetch(MEMBER_API, { method: 'POST', headers: { 'content-type': 'application/json', Authorization: 'Bearer ' + memberToken() }, body: JSON.stringify({ action: 'refund', orderCode: bt.getAttribute('data-m-refund') }) })
+            .then(function (r) { return r.json(); })
+            .then(function (j) {
+              if (j && j.ok) { alert('환불 처리됐어요.\n' + Number(j.amount || 0).toLocaleString() + '원이 결제하신 수단으로 취소돼요. (카드사·간편결제에 따라 며칠 걸릴 수 있어요)'); renderMember(); return; }
+              var e = (j && j.error) || '';
+              alert(e === 'issued' || e === 'issued_race' ? '이미 발급하기를 누른 주문이라 환불이 어려워요.\n이용 중 문제가 있으면 카카오톡으로 문의해 주세요.'
+                : e === 'already_refunded' || e === 'not_paid' ? '이미 취소된 주문이에요.'
+                : e === 'too_many' ? '오늘은 더 취소할 수 없어요. 카카오톡으로 문의해 주세요.'
+                : e === 'login_required' ? '다시 로그인해 주세요.'
+                : '지금은 자동 환불이 안 돼요. 카카오톡으로 문의해 주시면 바로 도와드릴게요.');
+              renderMember();
+            })
+            .catch(function () { alert('연결이 불안정해요. 잠시 뒤 다시 눌러 주세요.'); bt.disabled = false; bt.textContent = '환불하기'; });
+        };
+      });
       var lo = zone.querySelector('[data-m-logout]');
       if (lo) lo.addEventListener('click', function () {
         var t = memberToken();
