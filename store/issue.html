@@ -988,7 +988,7 @@ function planOf(o){
 }
 // 일일 용량 리셋 시각 (기준 시각 홍콩 00:00 → 현지 환산, app.js convertResetTime 동일 매핑)
 var RESET = { '일본':{h:1,t:'새벽 1시'},'한국':{h:1,t:'새벽 1시'},'베트남':{h:23,t:'밤 11시'},'태국':{h:23,t:'밤 11시'},'라오스':{h:23,t:'밤 11시'},'캄보디아':{h:23,t:'밤 11시'},'중국':{h:0,t:'자정'},'대만':{h:0,t:'자정'},'필리핀':{h:0,t:'자정'},'싱가포르':{h:0,t:'자정'},'말레이시아':{h:0,t:'자정'},'홍콩':{h:0,t:'자정'},'마카오':{h:0,t:'자정'},'몰디브':{h:21,t:'밤 9시'},'괌':{h:2,t:'새벽 2시'},'사이판':{h:2,t:'새벽 2시'},'호주':{h:2,t:'새벽 2시'},'뉴질랜드':{h:4,t:'새벽 4시'},'오렌지프랑스':{h:17,t:'오후 5시'},'오렌지스페인':{h:17,t:'오후 5시'},'보다폰스페인':{h:17,t:'오후 5시'},'쓰리(THREE)':{h:17,t:'오후 5시'},'미국':{t:'서부 08:00 · 동부 11:00'} };
-function resetInfo(country){ return RESET[country] || null; }
+function resetInfo(country){ /* 2026-12-19: 상품별 리셋 기준(tip.rs)이 있으면 나라별 옛 고정 시각은 보여 주지 않음 — 한 화면에 '새벽 1시'와 '24시간'이 같이 뜨던 문제 */ try { var t = (typeof order !== 'undefined' && order && order.tip) || window._tipD; if (t && t.rs) return null; } catch(e){} return RESET[country] || null; }
 function secHd(icon, ey, title, sub){
   return '<div class="shd"><span class="cic">' + ico(icon, 18) + '</span><div><div class="ey">' + ey + '</div><div class="ct">' + title + (sub ? '<span>' + sub + '</span>' : '') + '</div></div></div>';
 }
