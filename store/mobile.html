@@ -5107,9 +5107,13 @@ if(/(^|[.])esimpartners[.]co[.]kr$/.test(location.hostname))location.replace("/s
         const confirmPay = confirm(`🔗 [안전 결제 모드]\n\n상품: ${paymentName}\n결제 금액: ${priceVal.toLocaleString()}원\n\n결제를 진행할까요?`);
         if (!confirmPay) return;
 
+        // 2026-12-23: 휴대폰에서는 결제창이 화면을 통째로 옮겨 갔다 돌아옴 → 돌아올 주소(redirectUrl)가 없어 결제창이 제대로 안 뜨던 문제 수정.
+        //            돌아왔을 때 주문 화면을 이어 가도록 주문 내용을 잠깐 보관(jdPayReturn 이 읽음)
+        try { localStorage.setItem('jd_pay_pending', JSON.stringify({ order: newOrder, name: name, phone: phone, at: Date.now() })); } catch (e) {}
         window.PortOne.requestPayment({
           storeId: PORTONE_STORE_ID,
           channelKey: PORTONE_CHANNEL_KEY,
+          redirectUrl: location.origin + '/mobile?paid=1',
           paymentId: orderCode,
           orderName: paymentName,
           totalAmount: priceVal,
@@ -5128,13 +5132,14 @@ if(/(^|[.])esimpartners[.]co[.]kr$/.test(location.hostname))location.replace("/s
             ack: window.__ackMeta || null
           })
         }).then(function(rsp) {
-          if (rsp.code != null) {
+          try { localStorage.removeItem('jd_pay_pending'); } catch (e) {}
+          if (!rsp || rsp.code != null) {
             // 실결제 모드 — 결제 없이 주문이 생기면 안 되므로 강제 처리 없음 (2026-08-11)
-            alert("결제가 완료되지 않았습니다: " + rsp.message);
+            alert("결제가 완료되지 않았습니다: " + ((rsp && rsp.message) || '다시 시도해 주세요'));
           } else {
             submitRealOrder();
           }
-        });
+        }).catch(function () {});
       } else if (window.IMP) {
         if (PORTONE_MERCHANT_ID && !window.__impInited) {
           try { window.IMP.init(PORTONE_MERCHANT_ID); window.__impInited = true; } catch (e) { console.error('IMP init 실패', e); }
@@ -5169,6 +5174,32 @@ if(/(^|[.])esimpartners[.]co[.]kr$/.test(location.hostname))location.replace("/s
     }
 
     // Call Vercel serverless webhook in background
+    // 2026-12-23: 휴대폰 결제창에서 돌아왔을 때(/mobile?paid=1&paymentId=…) 주문 화면을 이어 감
+    function jdPayReturn() {
+      try {
+        var q = new URLSearchParams(location.search);
+        if (q.get('paid') !== '1') return;
+        var pid = q.get('paymentId') || '', failed = q.get('code') != null && q.get('code') !== '';
+        var pend = null; try { pend = JSON.parse(localStorage.getItem('jd_pay_pending') || 'null'); } catch (e) {}
+        try { localStorage.removeItem('jd_pay_pending'); } catch (e) {}
+        try { history.replaceState(null, '', location.pathname); } catch (e) {}
+        if (failed) { alert('결제가 완료되지 않았습니다: ' + (q.get('message') || '다시 시도해 주세요')); return; }
+        if (!pend || !pend.order || pend.order.orderCode !== pid || Date.now() - (pend.at || 0) > 3600000) return;
+        var all = JSON.parse(localStorage.getItem('esim_orders') || '[]');
+        if (all.some(function (o) { return o && o.orderCode === pid; })) return;
+        all.unshift(pend.order); localStorage.setItem('esim_orders', JSON.stringify(all));
+        if (typeof triggerVercelWebhook === 'function') triggerVercelWebhook(pend.order);
+        showTicketCeremony(pend.order, function () {
+          switchNav('orders');
+          setTimeout(function () {
+            var sn = document.getElementById('orderSearchName'), sp = document.getElementById('orderSearchPhone');
+            if (sn && sp && typeof searchOrders === 'function') { sn.value = pend.name || ''; sp.value = pend.phone || ''; searchOrders(); }
+          }, 100);
+        });
+      } catch (e) {}
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(jdPayReturn, 600); }); else setTimeout(jdPayReturn, 600);
+
     function triggerVercelWebhook(orderData) {
       const payload = {
         imp_uid: 'imp_mock_' + Date.now(),
