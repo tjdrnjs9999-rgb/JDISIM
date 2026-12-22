@@ -492,6 +492,23 @@ var CONFIG = {
 var token = new URLSearchParams(location.search).get('t') || '';
 var DEMO = location.hash.indexOf('demo') !== -1;
 var LOCAL = new URLSearchParams(location.search).get('local') || '';
+// 2026-12-22 사고: 실결제 뒤 완료 화면이 여는 ?local= 화면이 시험용 가짜 QR 을 그려 손님이 설치를 시도함 → 이 주소로는 QR 을 절대 보여 주지 않고, 카카오톡으로 간 진짜 발급 링크로 안내
+if (LOCAL && location.hash.indexOf('demo') === -1) {
+  (function(){
+    function cover(){
+      if (document.getElementById('jdLocalCover')) return;
+      var d = document.createElement('div'); d.id = 'jdLocalCover';
+      d.style.cssText = 'position:fixed;inset:0;z-index:2147483000;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px 24px;text-align:center;font-family:Pretendard,-apple-system,sans-serif;';
+      d.innerHTML = '<div style="font-size:2.4rem;">💬</div>' +
+        '<div style="font-size:1.15rem;font-weight:800;color:#191F28;margin-top:14px;line-height:1.5;">결제가 완료됐어요<br>발급 링크를 카카오톡으로 보내 드렸어요</div>' +
+        '<div style="font-size:.9rem;color:#4E5968;margin-top:14px;line-height:1.7;">결제하신 휴대폰 번호로 온 <b>카카오톡 알림톡</b>에서<br><b>발급 링크</b>를 열고 [발급하기]를 눌러 주세요.<br>보통 1~2분 안에 도착해요.</div>' +
+        '<div style="font-size:.8rem;color:#8B95A1;margin-top:18px;line-height:1.6;">5분이 지나도 안 오면 카카오톡 채널로 알려 주세요.<br>바로 다시 보내 드릴게요.</div>' +
+        '<a href="/" style="margin-top:24px;padding:13px 26px;border-radius:12px;background:#F1690D;color:#fff;font-weight:700;font-size:.92rem;text-decoration:none;">홈으로</a>';
+      (document.body || document.documentElement).appendChild(d);
+    }
+    if (document.body) cover(); document.addEventListener('DOMContentLoaded', cover);
+  })();
+}
 var CX = new URLSearchParams(location.search).get('cx') || ''; // 케어 토큰 (2026-07-15: URL에 ICCID 비노출 신형 링크)
 var CARE = new URLSearchParams(location.search).get('care') || (CX ? '__cx__' : ''); // 구형 care= 링크 호환 유지
 // 파트너 화이트라벨 도메인 (2026-08-10) — 파트너 고객에게는 본사 브랜드 비노출 (헤더·밴드·푸터·공유 문구·상담 경로·연장 유도 링크)
