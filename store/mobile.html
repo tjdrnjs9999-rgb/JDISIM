@@ -5104,9 +5104,6 @@ if(/(^|[.])esimpartners[.]co[.]kr$/.test(location.hostname))location.replace("/s
 
       // Check PortOne V2
       if (window.PortOne && PORTONE_STORE_ID) {
-        const confirmPay = confirm(`🔗 [안전 결제 모드]\n\n상품: ${paymentName}\n결제 금액: ${priceVal.toLocaleString()}원\n\n결제를 진행할까요?`);
-        if (!confirmPay) return;
-
         // 2026-12-23: 휴대폰에서는 결제창이 화면을 통째로 옮겨 갔다 돌아옴 → 돌아올 주소(redirectUrl)가 없어 결제창이 제대로 안 뜨던 문제 수정.
         //            돌아왔을 때 주문 화면을 이어 가도록 주문 내용을 잠깐 보관(jdPayReturn 이 읽음)
         try { localStorage.setItem('jd_pay_pending', JSON.stringify({ order: newOrder, name: name, phone: phone, at: Date.now() })); } catch (e) {}
