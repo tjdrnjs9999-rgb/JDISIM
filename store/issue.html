@@ -1661,8 +1661,11 @@ function tipBoxHTML(tp, pre, iccid){
   var warn = !!(tp.note || tp.reg || tp.rn);
   var row = function(ic, lb, tx, strong){ return '<div style="display:flex;gap:9px;align-items:flex-start;padding:8px 0;border-top:1px solid rgba(0,0,0,.06);"><span style="flex-shrink:0;">' + ic + '</span><div style="flex:1;"><div style="font-size:.7rem;font-weight:800;opacity:.7;">' + lb + '</div><div style="font-size:.86rem;line-height:1.6;font-weight:' + (strong ? 800 : 600) + ';word-break:keep-all;white-space:pre-line;">' + esc(tx) + '</div></div></div>'; };
   var b = '';
+  // 설치 3번 제한 (2026-12-22 사장님 "3번 설치밖에 안되는거 고객이 꼭 알수 있도록") — 안내 맵의 설치 문구에 '3번까지'가 있으면 맨 위 빨간 상자로 따로 보여 줌
+  var _s3 = /3번까지/.test(String(tp.reg || '')), _reg = String(tp.reg || '').replace(/\s*·?\s*QR 스캔\(설치\)은 3번까지만 돼요/, '').trim();
+  if (_s3) b += '<div style="margin:0 0 8px;padding:11px 12px;border-radius:11px;background:#FEF2F2;border:2px solid #DC2626;color:#7F1D1D;"><div style="font-weight:900;font-size:.92rem;">🚫 설치는 3번까지만 돼요</div><div style="font-size:.82rem;line-height:1.6;margin-top:4px;font-weight:700;">QR 스캔·설치를 3번 넘게 시도하면 다시 설치할 수 없어요. 설치 중 오류가 나면 더 시도하지 말고 바로 카카오톡 상담으로 알려 주세요.</div></div>';
   if (tp.note) b += row('⏱️', '개통 방식', tp.note, true);
-  if (tp.reg) b += row('📲', '설치할 때', tp.reg, true);
+  if (_reg) b += row('📲', '설치할 때', _reg, true);
   // 실명 등록이 필요한 상품(대만·홍콩 로밍) — 2026-12-01 사장님: 발급 전에도 미리 알리고, 발급 뒤에는 번호(ICCID)가 채워진 등록 화면으로 바로 보냄
   if (tp.rn) {
     if (pre) b += row('🪪', '실명 등록이 필요한 상품', tp.rn + '에서 쓰려면 현지 법에 따라 여권으로 실명 등록을 마쳐야 데이터가 연결돼요. 발급하면 이 화면에 등록 버튼이 나와요(약 3분). 출국 전에 발급하고 등록까지 해 두세요.', true);
