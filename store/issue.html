@@ -503,7 +503,7 @@ if (LOCAL && location.hash.indexOf('demo') === -1) {
         '<div style="font-size:1.15rem;font-weight:800;color:#191F28;margin-top:14px;line-height:1.5;">결제가 완료됐어요<br>발급 링크를 카카오톡으로 보내 드렸어요</div>' +
         '<div style="font-size:.9rem;color:#4E5968;margin-top:14px;line-height:1.7;">결제하신 휴대폰 번호로 온 <b>카카오톡 알림톡</b>에서<br><b>발급 링크</b>를 열고 [발급하기]를 눌러 주세요.<br>보통 1~2분 안에 도착해요.</div>' +
         '<div style="font-size:.8rem;color:#8B95A1;margin-top:18px;line-height:1.6;">5분이 지나도 안 오면 카카오톡 채널로 알려 주세요.<br>바로 다시 보내 드릴게요.</div>' +
-        '<a href="/" style="margin-top:24px;padding:13px 26px;border-radius:12px;background:#F1690D;color:#fff;font-weight:700;font-size:.92rem;text-decoration:none;">홈으로</a>';
+        '<a href="/?src=care" style="margin-top:24px;padding:13px 26px;border-radius:12px;background:#F1690D;color:#fff;font-weight:700;font-size:.92rem;text-decoration:none;">홈으로</a>';
       (document.body || document.documentElement).appendChild(d);
     }
     if (document.body) cover(); document.addEventListener('DOMContentLoaded', cover);
@@ -863,7 +863,7 @@ function renderBottomBar(state){
     var used = st.activatedAt ? Math.floor((Date.now() - new Date(careClockIso(st)).getTime()) / 86400000) + 1 : 1;
     var left = days ? Math.max(0, days - used) : 99;
     box.innerHTML = (days && left <= 2 && !PFACE)
-      ? '<a class="btn btn-primary" href="https://jdisim.co.kr/mobile.html" target="_blank" rel="noopener">연장 eSIM 주문하기</a>'
+      ? '<a class="btn btn-primary" href="https://jdisim.co.kr/mobile?src=care" target="_blank" rel="noopener">연장 eSIM 주문하기</a>'
       : '<button class="btn btn-ink" onclick="goUsage()">실시간 사용량 보기</button>';
   }
   else if (state === 'error') box.innerHTML = '<button class="btn btn-primary" onclick="openHelp()">' + CS_LABEL + ' 바로 연결</button>';
@@ -1097,7 +1097,7 @@ function brandFootHTML(){
     '<img src="images/fox-thumbsup.webp" alt="" onerror="this.style.display=\'none\'">' +
     '<b>JDIS<i>I</i>M</b>' +
     '<p>여행자의 데이터를 가장 쉽게.<br>150개국+ 여행 eSIM, 결제 즉시 카톡으로.</p>' +
-    '<div class="fl"><a class="go" href="https://jdisim.co.kr" target="_blank" rel="noopener">JDISIM 둘러보기</a><a class="ch" href="https://pf.kakao.com/_GSixcn" target="_blank" rel="noopener">카톡 채널 추가</a></div>' +
+    '<div class="fl"><a class="go" href="https://jdisim.co.kr/?src=care" target="_blank" rel="noopener">JDISIM 둘러보기</a><a class="ch" href="https://pf.kakao.com/_GSixcn" target="_blank" rel="noopener">카톡 채널 추가</a></div>' +
     '<span class="fs">' + ico('shield', 13) + ' QR 코드는 이 기기에서만 생성되며 외부로 전송되지 않습니다<br>JDISIM 발급 시스템 v2</span>' +
     '</div>';
 }
@@ -1404,7 +1404,7 @@ function renderJourney(){
       '<span class="dday" style="color:' + barColor + ';">' + ddayLabel + '</span></div>' +
       (days ? '<div class="gauge"><i style="width:' + pct + '%;background:' + barColor + ';"></i></div>' : '') +
       '<div class="muted" style="margin-top:9px;">' + (expiredCard ? '이 상품은 사용 기간이 끝났어요 — 아래에서 새 eSIM을 주문할 수 있어요' : resetInfo(order.country) ? '매일 <strong>현지 ' + resetInfo(order.country).t + '</strong>에 오늘의 고속 데이터가 새로 채워져요 ↻' : '일 용량 상품은 매일 정해진 시간에 데이터가 새로 채워져요') + '</div>' +
-      (days && rawLeft <= 2 && !PFACE ? '<a class="btn btn-primary" style="margin-top:12px;" href="https://jdisim.co.kr/mobile.html" target="_blank" rel="noopener">' + (expiredCard ? '새 eSIM 주문하기' : '여행이 길어졌나요? 연장 eSIM 주문') + '</a>' : '');
+      (days && rawLeft <= 2 && !PFACE ? '<a class="btn btn-primary" style="margin-top:12px;" href="https://jdisim.co.kr/mobile?src=care" target="_blank" rel="noopener">' + (expiredCard ? '새 eSIM 주문하기' : '여행이 길어졌나요? 연장 eSIM 주문') + '</a>' : '');
   }
   box.innerHTML = secHd('plane', 'JOURNEY', '발급부터 개통까지') + strip + '<div class="stp-body">' + body + '</div>';
   if (st.activatedAt && !window._usageAuto && $('usageBody')) { window._usageAuto = 1; setTimeout(loadUsage, 450); }
@@ -2633,7 +2633,7 @@ function renderUsageCare(d){
       exHtml += '<div class="card" style="padding:14px 16px;margin:12px auto;background:' + PAL.warm + ';border:1px solid ' + PAL.brd + ';text-align:left;">' +
         '<div style="font-weight:800;font-size:.85rem;">여행이 ' + (dlx === 0 ? '오늘로 끝나요' : dlx + '일 남았어요') + '</div>' +
         '<div class="muted" style="font-size:.75rem;font-weight:400;margin-top:3px;">데이터가 더 필요하면 연장 eSIM을 미리 준비해요</div>' +
-        '<a href="https://jdisim.co.kr" target="_blank" rel="noopener" style="display:inline-block;margin-top:8px;font-size:.8rem;font-weight:800;color:' + PAL.at + ';text-decoration:underline;">연장 eSIM 보러 가기 ›</a></div>';
+        '<a href="https://jdisim.co.kr/?src=care" target="_blank" rel="noopener" style="display:inline-block;margin-top:8px;font-size:.8rem;font-weight:800;color:' + PAL.at + ';text-decoration:underline;">연장 eSIM 보러 가기 ›</a></div>';
     }
     var dailyUsed = (d.daily || []).filter(function(x){ return Number(x.mb) > 0; });
     if (!expired && dailyUsed.length) {
