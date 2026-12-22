@@ -16,6 +16,10 @@
       try { h = document.referrer ? new URL(document.referrer).hostname : ''; } catch (e) {}
       if (/[?&](n_media|n_ad|n_query|NaPm)=/.test(q)) return 'naverad';
       if (/[?&](gclid|gad_source)=/.test(q)) return 'googlead';
+      // 우리가 직접 뿌린 링크 표시: ?src=이름 (또는 utm_source=이름) — 정해진 이름만 인정
+      var m = /[?&](?:src|utm_source)=([a-z0-9_]{2,12})/i.exec(q), tag = m ? m[1].toLowerCase() : '';
+      if (['leaflet', 'alim', 'care', 'kch', 'blog', 'cafe', 'sns', 'qr'].indexOf(tag) >= 0) return tag;
+      if (/[?&]promo=/.test(q)) return 'leaflet';
       if (/(^|\.)jdisim\.co\.kr$/.test(h)) return '';
       if (/naver\./.test(h)) return 'naver';
       if (/google\./.test(h)) return 'google';
