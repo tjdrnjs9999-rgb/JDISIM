@@ -1658,14 +1658,15 @@ function tipBoxHTML(tp, pre, iccid){
   var tips = tp.tips || [];
   var rsTx = rsText(tp.rs);   // 사용일·데이터 리셋 기준 (2026-12-04)
   if (pre && !(tp.note || tp.reg || tp.rn || rsTx || tips.length)) return '';
-  var warn = !!(tp.note || tp.reg || tp.rn || tp.cf);
+  var warn = !!(tp.note || tp.reg || tp.rn || tp.cf || tp.pin || tp.codes);
   var row = function(ic, lb, tx, strong){ return '<div style="display:flex;gap:9px;align-items:flex-start;padding:8px 0;border-top:1px solid rgba(0,0,0,.06);"><span style="flex-shrink:0;">' + ic + '</span><div style="flex:1;"><div style="font-size:.7rem;font-weight:800;opacity:.7;">' + lb + '</div><div style="font-size:.86rem;line-height:1.6;font-weight:' + (strong ? 800 : 600) + ';word-break:keep-all;white-space:pre-line;">' + esc(tx) + '</div></div></div>'; };
   var b = '';
   // 설치 3번 제한 (2026-12-22 사장님 "3번 설치밖에 안되는거 고객이 꼭 알수 있도록") — 안내 맵의 설치 문구에 '3번까지'가 있으면 맨 위 빨간 상자로 따로 보여 줌
   var _s3 = /3번까지/.test(String(tp.reg || '')), _reg = String(tp.reg || '').replace(/\s*·?\s*QR 스캔\(설치\)은 3번까지만 돼요/, '').trim();
   if (_s3) b += '<div style="margin:0 0 8px;padding:11px 12px;border-radius:11px;background:#FEF2F2;border:2px solid #DC2626;color:#7F1D1D;"><div style="font-weight:900;font-size:.92rem;">🚫 설치는 3번까지만 돼요</div><div style="font-size:.82rem;line-height:1.6;margin-top:4px;font-weight:700;">QR 스캔·설치를 3번 넘게 시도하면 다시 설치할 수 없어요. 설치 중 오류가 나면 더 시도하지 말고 바로 카카오톡 상담으로 알려 주세요.</div></div>';
   // 설치 확인 코드 (2026-12-22) — 통지에 확인 코드가 온 상품만. 설치 중 코드 입력 화면에 넣는 숫자.
-  if (tp.cf && !pre) b += '<div style="margin:0 0 8px;padding:12px;border-radius:11px;background:#EFF6FF;border:2px solid #2563EB;color:#1E3A8A;"><div style="font-weight:900;font-size:.92rem;">🔑 설치 확인 코드</div><div style="font-size:1.7rem;font-weight:900;letter-spacing:.18em;margin:6px 0 4px;user-select:all;">' + String(tp.cf).replace(/[<>&"]/g, '') + '</div><div style="font-size:.82rem;line-height:1.6;font-weight:700;">설치 중에 코드 입력 화면(Enter Code · 확인 코드)이 나오면 이 숫자를 넣어 주세요. 3번까지만 입력할 수 있어요. 틀리면 더 시도하지 말고 카카오톡 상담으로 알려 주세요.</div></div>';
+  if ((tp.cf || tp.pin || tp.codes) && !pre) { var _cd = function(lb, v){ return v ? '<div style="margin-top:6px;"><span style="font-size:.8rem;font-weight:800;">' + lb + '</span><div style="font-size:1.6rem;font-weight:900;letter-spacing:.18em;user-select:all;">' + String(v).replace(/[<>&"]/g, '') + '</div></div>' : ''; };
+    b += '<div style="margin:0 0 8px;padding:12px;border-radius:11px;background:#EFF6FF;border:2px solid #2563EB;color:#1E3A8A;"><div style="font-weight:900;font-size:.92rem;">🔑 설치할 때 쓰는 코드</div>' + _cd('확인 코드 (Enter Code · Confirmation Code 화면에 입력)', tp.cf) + _cd('PIN (SIM PIN 을 물으면 입력)', tp.pin) + '<div style="font-size:.84rem;line-height:1.6;font-weight:800;margin-top:8px;color:#B91C1C;">1회 설치 시 오류가 나면 다시 시도하지 말고 고객센터(카카오톡 상담)로 연락 주세요.</div></div>'; }
   if (tp.note) b += row('⏱️', '개통 방식', tp.note, true);
   if (_reg) b += row('📲', '설치할 때', _reg, true);
   // 실명 등록이 필요한 상품(대만·홍콩 로밍) — 2026-12-01 사장님: 발급 전에도 미리 알리고, 발급 뒤에는 번호(ICCID)가 채워진 등록 화면으로 바로 보냄
