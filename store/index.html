@@ -934,14 +934,14 @@ if(/(^|\.)esimpartners\.co\.kr$/.test(location.hostname))location.replace("/star
     <div class="container" style="max-width: 600px; padding-top: 40px; padding-bottom: 60px;">
       <div class="section-header" style="margin-bottom: 30px;">
         <h2 class="section-title">주문 조회</h2>
-        <p class="section-desc">주문할 때 쓴 이메일과 휴대폰 번호로 조회할 수 있어요.</p>
+        <p class="section-desc">주문할 때 쓴 이메일(또는 이름)과 휴대폰 번호로 조회할 수 있어요. 회원가입 없이 조회돼요.</p>
       </div>
 
       <!-- Query Input Card -->
       <div style="background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 30px; box-shadow: var(--shadow-md);">
         <div class="checkout-form-group" style="margin-bottom: 20px;">
-          <label class="checkout-label" for="lookupEmail">이메일 주소</label>
-          <input type="email" class="checkout-input" id="lookupEmail" placeholder="example@email.com" style="width: 100%; height: 48px; border: 1px solid var(--border-color); border-radius: var(--radius-sm); background: var(--bg-tertiary); color: var(--text-main); padding: 0 16px;">
+          <label class="checkout-label" for="lookupEmail">이메일 주소 또는 주문자 이름</label>
+          <input type="text" class="checkout-input" id="lookupEmail" placeholder="example@email.com 또는 홍길동" style="width: 100%; height: 48px; border: 1px solid var(--border-color); border-radius: var(--radius-sm); background: var(--bg-tertiary); color: var(--text-main); padding: 0 16px;">
         </div>
 
         <div class="checkout-form-group" style="margin-bottom: 24px;">
@@ -1532,7 +1532,7 @@ if(/(^|\.)esimpartners\.co\.kr$/.test(location.hostname))location.replace("/star
   <script src="jdisim-datacalc.js?v=20260713" defer></script>
   <script src="jd-devices.js?v=20260717b"></script>
   <script src="jd-search.js?v=20261209a"></script>
-  <script src="app.js?v=20261223c"></script>
+  <script src="app.js?v=20261223d"></script>
   <!-- globe.js 로드 제거 (정본 §7-A-2): 지구본 섹션은 display:none 보존 -->
   <!-- 히어로 검색 프록시 (정본 §2-1): #heroSearchInput → 서제스트 → 스토어 검색 위임 -->
   <script>

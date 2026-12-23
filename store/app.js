@@ -2757,22 +2757,20 @@ document.addEventListener('DOMContentLoaded', async () => {
     const resultsContainer = document.getElementById('orderLookupResults');
 
     if (!emailInput || !phoneInput) {
-      alert('주문 당시 입력하셨던 이메일 주소와 휴대폰 번호를 모두 채워주셔야 내역을 안전하게 불러올 수 있습니다.');
+      alert('주문할 때 쓴 이메일(또는 이름)과 휴대폰 번호를 모두 입력해 주세요.');
       return;
     }
-    if (!emailInput.includes('@')) {
-      alert('올바른 이메일 주소 형식이 아닙니다. 이메일을 다시 한번 확인해 주세요!');
-      return;
-    }
+    const byName = !emailInput.includes('@');   // 2026-12-23: 이메일 없이 주문한 경우(실물 유심 등) 이름 + 휴대폰으로 조회
+    if (byName && emailInput.length < 2) { alert('이름을 두 글자 이상 입력해 주세요.'); return; }
 
     const ne = emailInput.toLowerCase();
     const np = phoneInput.replace(/[^0-9]/g, '');
     const savedOrders = JSON.parse(localStorage.getItem('esim_orders') || '[]');
-    const localMatched = savedOrders.filter(o => (o.email || '').toLowerCase() === ne && (o.phone || '').replace(/[^0-9]/g, '') === np);
+    const localMatched = savedOrders.filter(o => (byName ? (o.buyerName || '') === emailInput : (o.email || '').toLowerCase() === ne) && (o.phone || '').replace(/[^0-9]/g, '') === np);
     if (window.ORDERS_API) {
       resultsContainer.style.display = 'block';
       resultsContainer.innerHTML = '<div style="text-align:center;padding:40px;color:var(--text-muted);">조회 중...</div>';
-      fetch(window.ORDERS_API + '?email=' + encodeURIComponent(ne) + '&phone=' + encodeURIComponent(np))
+      fetch(window.ORDERS_API + (byName ? '?name=' + encodeURIComponent(emailInput) : '?email=' + encodeURIComponent(ne)) + '&phone=' + encodeURIComponent(np))
         .then(r => { if (!r.ok) throw 0; return r.json(); })
         .then(d => {
           // 로컬(발급링크 등 풍부) 우선 + 서버(크로스기기)로 보충 — orderCode 중복 제거
@@ -2787,6 +2785,19 @@ document.addEventListener('DOMContentLoaded', async () => {
     renderPcOrderCards(localMatched);
   }
 
+  function jdUsimOrderCard(o) {
+    var e = function (v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); };
+    var st = o.status === 'shipped' ? ['발송 완료', '#0E7A47'] : o.status === 'canceled' ? ['취소됨', '#8B95A1'] : ['배송 준비 중', '#935A00'];
+    var inv = String(o.invoice || '').replace(/[^0-9]/g, ''), rc = /^https:\/\//.test(String(o.receiptUrl || '')) ? o.receiptUrl : '';
+    var bt = 'display:block;text-align:center;padding:12px;border-radius:12px;font-weight:700;font-size:0.84375rem;text-decoration:none;margin-top:8px;';
+    return '<div class="order-card" style="background:#fff;border:1px solid #E5E8EB;border-radius:14px;padding:16px;margin-bottom:12px;text-align:left;">'
+      + '<div style="display:flex;justify-content:space-between;gap:8px;font-size:0.78rem;color:#6B7684;margin-bottom:8px;"><span style="word-break:break-all;">주문번호: ' + e(o.orderCode) + '</span><span style="color:' + st[1] + ';font-weight:700;white-space:nowrap;">' + st[0] + '</span></div>'
+      + (o.items || []).map(function (it) { return '<div style="font-size:0.875rem;font-weight:600;color:#191F28;margin-bottom:4px;">' + e(it.productName) + ' (' + e(it.quantity || 1) + '장)</div>'; }).join('')
+      + '<div style="font-size:0.8rem;color:#4E5968;margin-top:6px;">' + e(o.date) + ' · 결제 ' + Number(o.totalPrice || 0).toLocaleString() + '원 · 실물 유심(택배)</div>'
+      + (inv ? '<div style="font-size:0.8rem;color:#4E5968;margin-top:6px;">CJ대한통운 송장 ' + e(inv) + '</div><a href="https://trace.cjlogistics.com/next/tracking.html?wblNo=' + e(inv) + '" target="_blank" rel="noopener" style="' + bt + 'background:#F1690D;color:#fff;">배송 조회</a>' : '')
+      + (rc ? '<a href="' + e(rc) + '" target="_blank" rel="noopener" style="' + bt + 'background:#F2F4F6;color:#191F28;">결제 영수증 보기</a>' : '')
+      + '</div>';
+  }
   function renderPcOrderCards(matchedOrders) {
     const resultsContainer = document.getElementById('orderLookupResults');
     resultsContainer.style.display = 'block';
@@ -2802,6 +2813,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       return;
     }
     resultsContainer.innerHTML = matchedOrders.map(order => {
+      if (order.usim) return jdUsimOrderCard(order);
       const it = (order.items && order.items[0]) || {};
       const lpa = it.lpa || ''; // ★ 실제 발급 데이터가 있을 때만 QR·설치 UI 노출
       const issued = !!lpa;

@@ -5254,6 +5254,19 @@ if(/(^|[.])esimpartners[.]co[.]kr$/.test(location.hostname))location.replace("/s
       }).catch(function () { alert('연결이 불안정해요. 잠시 뒤 다시 눌러 주세요.'); reset(); });
     }
 
+    function jdUsimOrderCard(o) {
+      var e = function (v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); };
+      var st = o.status === 'shipped' ? ['발송 완료', '#0E7A47'] : o.status === 'canceled' ? ['취소됨', '#8B95A1'] : ['배송 준비 중', '#935A00'];
+      var inv = String(o.invoice || '').replace(/[^0-9]/g, ''), rc = /^https:\/\//.test(String(o.receiptUrl || '')) ? o.receiptUrl : '';
+      var bt = 'display:block;text-align:center;padding:12px;border-radius:12px;font-weight:700;font-size:0.84375rem;text-decoration:none;margin-top:8px;';
+      return '<div class="order-card" style="background:#fff;border:1px solid #E5E8EB;border-radius:14px;padding:16px;margin-bottom:12px;text-align:left;">'
+        + '<div style="display:flex;justify-content:space-between;gap:8px;font-size:0.78rem;color:#6B7684;margin-bottom:8px;"><span style="word-break:break-all;">주문번호: ' + e(o.orderCode) + '</span><span style="color:' + st[1] + ';font-weight:700;white-space:nowrap;">' + st[0] + '</span></div>'
+        + (o.items || []).map(function (it) { return '<div style="font-size:0.875rem;font-weight:600;color:#191F28;margin-bottom:4px;">' + e(it.productName) + ' (' + e(it.quantity || 1) + '장)</div>'; }).join('')
+        + '<div style="font-size:0.8rem;color:#4E5968;margin-top:6px;">' + e(o.date) + ' · 결제 ' + Number(o.totalPrice || 0).toLocaleString() + '원 · 실물 유심(택배)</div>'
+        + (inv ? '<div style="font-size:0.8rem;color:#4E5968;margin-top:6px;">CJ대한통운 송장 ' + e(inv) + '</div><a href="https://trace.cjlogistics.com/next/tracking.html?wblNo=' + e(inv) + '" target="_blank" rel="noopener" style="' + bt + 'background:#F1690D;color:#fff;">배송 조회</a>' : '')
+        + (rc ? '<a href="' + e(rc) + '" target="_blank" rel="noopener" style="' + bt + 'background:#F2F4F6;color:#191F28;">결제 영수증 보기</a>' : '')
+        + '</div>';
+    }
     function renderOrderCards(filtered) {
       const resultsContainer = document.getElementById('orderSearchResults');
       if (!filtered.length) {
@@ -5262,6 +5275,7 @@ if(/(^|[.])esimpartners[.]co[.]kr$/.test(location.hostname))location.replace("/s
       }
       const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent);
       resultsContainer.innerHTML = filtered.map(o => {
+        if (o.usim) return jdUsimOrderCard(o);
         const it = (o.items && o.items[0]) || {};
         const lpa = it.lpa || ''; // ★ 실제 발급 데이터가 있을 때만 설치 UI 노출
         const issued = !!lpa;
