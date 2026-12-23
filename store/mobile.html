@@ -5037,7 +5037,6 @@ if(/(^|[.])esimpartners[.]co[.]kr$/.test(location.hostname))location.replace("/s
             body: JSON.stringify({ action: 'use_coupon', code: window._appliedCoupon.code, order_total: activePlan.final_price * purchaseQty, mid: orderCode }) }).catch(function(){});
         } catch (e) {}
       }
-      const randIccid = '89823' + Math.floor(100000000000000 + Math.random() * 900000000000000);
       const paymentName = `${currentSelectedCountry} ${activeCarrier.carrier} eSIM` + (krCallAddonOn ? ' + 한국번호 통화 세팅' : '');
 
       const lookupKey = `${activePlan.product_code}_${selectedDays}일`;
@@ -5064,7 +5063,7 @@ if(/(^|[.])esimpartners[.]co[.]kr$/.test(location.hostname))location.replace("/s
             optionName: targetOptionText,
             quantity: purchaseQty,
             price: activePlan.final_price,
-            iccid: randIccid
+            iccid: ''
           }
         ].concat(krCallAddonOn ? [{
           productCode: 'SVC-KRCALL',
@@ -5137,33 +5136,6 @@ if(/(^|[.])esimpartners[.]co[.]kr$/.test(location.hostname))location.replace("/s
             submitRealOrder();
           }
         }).catch(function () {});
-      } else if (window.IMP) {
-        if (PORTONE_MERCHANT_ID && !window.__impInited) {
-          try { window.IMP.init(PORTONE_MERCHANT_ID); window.__impInited = true; } catch (e) { console.error('IMP init 실패', e); }
-        }
-        const confirmPay = confirm(`🔗 [안전 결제 테스트 모드]\n\n상품: ${paymentName}\n결제 금액: ${priceVal.toLocaleString()}원\n\n결제를 진행할까요?`);
-        if (!confirmPay) return;
-
-        window.IMP.request_pay({
-          pg: PORTONE_PG_PROVIDER,
-          pay_method: "card",
-          merchant_uid: orderCode,
-          name: paymentName,
-          amount: priceVal,
-          buyer_email: email,
-          buyer_tel: phone,
-          buyer_name: name
-        }, function(rsp) {
-          if (rsp.success) {
-            submitRealOrder();
-          } else if (PORTONE_STORE_ID) {
-            // 실결제 모드 — V1 폴백에서도 가상결제 우회 없음 (결제 없이 주문 금지)
-            alert(`결제가 완료되지 않았습니다: ${rsp.error_msg || '알 수 없음'}\n페이지를 새로고침한 뒤 다시 시도해 주세요.`);
-          } else {
-            const forcePay = confirm(`결제 실패: ${rsp.error_msg}\n\n테스트 모드이므로 가상으로 결제를 완료하시겠습니까?`);
-            if (forcePay) submitRealOrder();
-          }
-        });
       } else {
         // 결제 SDK가 없으면 주문을 만들지 않고 명확히 안내 (무결제 주문 방지)
         alert('결제 모듈을 불러오지 못했어요.\n네트워크 확인 후 새로고침하고 다시 시도해 주세요.');
@@ -5199,7 +5171,7 @@ if(/(^|[.])esimpartners[.]co[.]kr$/.test(location.hostname))location.replace("/s
 
     function triggerVercelWebhook(orderData) {
       const payload = {
-        imp_uid: 'imp_mock_' + Date.now(),
+        imp_uid: orderData.orderCode,
         merchant_uid: orderData.orderCode,
         status: 'paid',
         order_details: orderData
@@ -5217,7 +5189,7 @@ if(/(^|[.])esimpartners[.]co[.]kr$/.test(location.hostname))location.replace("/s
         console.log('[플레이오토 웹훅 전송 결과]', data);
       })
       .catch(err => {
-        console.warn('[플레이오토 웹훅 전송 불가 - 로컬 테스트]', err.message);
+        console.warn('[플레이오토 웹훅 전송 불가]', err.message);
       });
     }
 
@@ -5940,7 +5912,6 @@ if(/(^|[.])esimpartners[.]co[.]kr$/.test(location.hostname))location.replace("/s
       var country = isCare ? (care.country || '여행') : (((o.items && o.items[0]) || {}).country || '여행');
       var item = o ? ((o.items && o.items[0]) || {}) : {};
       var orderCode = isCare ? (care.orderCode || '') : (o ? o.orderCode : '');
-      var isTest = !isCare && o && o.test === true;
 
       // 케어링크에서 등록한 출국일 (jd_dep_주문코드) → D-day
       var dep = '';
@@ -5953,7 +5924,6 @@ if(/(^|[.])esimpartners[.]co[.]kr$/.test(location.hostname))location.replace("/s
         if (diff > 0) ddayHtml = '<span style="background:#FFF4EC;color:#B04A06;font-size:0.75rem;font-weight:700;padding:4px 11px;border-radius:999px;">D-' + diff + '</span>';
         else if (diff === 0) ddayHtml = '<span style="background:#EEFAF3;color:#0E7A47;font-size:0.75rem;font-weight:700;padding:4px 11px;border-radius:999px;">오늘 출국</span>';
       }
-      var testBadge = isTest ? ' <span style="background:#EEF2F7;color:#64748B;font-size:0.75rem;font-weight:800;padding:3px 9px;border-radius:999px;vertical-align:middle;">테스트 주문</span>' : '';
       var subLine = isCare
         ? esc(care.productName || '') + (care.at ? ' · 케어링크 저장 ' + esc(care.at) : '')
         : esc(item.planLimit || '') + (item.planDuration ? ' · ' + esc(item.planDuration) + '일' : '') + ' · 주문 ' + esc(o && o.date || '');
@@ -5965,7 +5935,7 @@ if(/(^|[.])esimpartners[.]co[.]kr$/.test(location.hostname))location.replace("/s
         + '<div style="display:flex;align-items:center;gap:10px;padding:12px 14px 4px;">'
         +   '<div style="flex:1;min-width:0;">'
         +     '<div style="font-size:0.75rem;font-weight:700;color:#8B95A1;">내 여행</div>'
-        +     '<div style="font-size:0.9375rem;font-weight:700;color:#191F28;margin-top:3px;">' + esc(country) + ' 여행 준비 중 ' + ddayHtml + testBadge + '</div>'
+        +     '<div style="font-size:0.9375rem;font-weight:700;color:#191F28;margin-top:3px;">' + esc(country) + ' 여행 준비 중 ' + ddayHtml + '</div>'
         +     '<div style="font-size:0.75rem;font-weight:500;color:#6B7684;margin-top:2px;">' + subLine + '</div>'
         +   '</div>'
         + '</div>'
