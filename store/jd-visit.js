@@ -124,7 +124,7 @@
     var iv = setInterval(function () {
       try {
         if (++n > 3600) { clearInterval(iv); return; }
-        var view = act('productModal') || (surf === 'mo' && document.getElementById('view-detail') && shown('view-detail'));
+        var view = act('productModal') || (document.getElementById('view-product') && shown('view-product')) || (document.getElementById('view-detail') && shown('view-detail'));
         var co = act('checkoutModal') || (document.getElementById('view-checkout') && shown('view-checkout'));
         var rc = document.getElementById('checkoutStepReceipt');
         var paid = !!document.getElementById('ticketCeremony') || (act('checkoutModal') && rc && rc.style.display === 'block');
