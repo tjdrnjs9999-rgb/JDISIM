@@ -37,6 +37,9 @@
       try { h = document.referrer ? new URL(document.referrer).hostname : ''; } catch (e) {}
       if (/[?&](n_media|n_ad|n_query|NaPm)=/.test(q)) return { r: 'naverad' };
       if (/[?&](gclid|gad_source)=/.test(q)) return { r: 'googlead' };
+      // AI 답변에서 누르고 온 방문: 앱에서는 이전 주소 없이 주소 꼬리표만 붙어 옴(2026-12-24 — 전에는 '직접'으로 셌음)
+      if (/[?&]utm_source=chatgpt/i.test(q)) return { r: 'chatgpt' };
+      if (/[?&]utm_source=(perplexity|gemini|copilot|claude|bing)/i.test(q)) return { r: 'ai' };
       // 우리가 직접 뿌린 링크 표시: ?src=이름 (또는 utm_source=이름) — 정해진 이름만 인정
       var m = /[?&](?:src|utm_source)=([a-z0-9_]{2,12})/i.exec(q), tag = m ? m[1].toLowerCase() : '';
       if (['leaflet', 'alim', 'care', 'kch', 'blog', 'cafe', 'sns', 'qr', 'kad'].indexOf(tag) >= 0) return { r: tag };
