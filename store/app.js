@@ -2318,8 +2318,8 @@ document.addEventListener('DOMContentLoaded', async () => {
           // G1 (2026-07-17): 웹훅 자동발주용 주문 내용 탑재 — 서버(order.js)가 sku·수량·기대금액을 교차검증
           customData: JSON.stringify({
             sku: checkoutItems[0].plan.product_code,
-            qty: checkoutItems[0].qty || 1,
-            items: checkoutItems.map(it => ({ sku: it.plan.product_code, qty: it.qty || 1 })).slice(0, 10),
+            qty: checkoutItems[0].quantity || checkoutItems[0].qty || 1,   // 2026-12-25 장바구니 수량 칸 이름은 quantity — qty 로 읽어 늘 1 로 가던 문제 수정
+            items: checkoutItems.map(it => ({ sku: it.plan.product_code, qty: it.quantity || it.qty || 1 })).slice(0, 10),
             name: buyerName, phone: phone, email: email, amount: priceVal
           })
         }).then(function (rsp) {
