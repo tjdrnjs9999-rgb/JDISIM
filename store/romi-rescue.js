@@ -2,9 +2,9 @@
    ROMI Rescue v1 (romi-rescue.js) — ConnectGuard Rescue Orchestrator의 JDISIM 이식판
    원본: connectguard app/rescue.py — 단계형 복구 결정 트리
 
-   설계 원칙 (도도매 체제 + 웹 현실에 맞춘 변형):
+   설계 원칙 (위탁 체제 + 웹 현실에 맞춘 변형):
    · 오프라인 우선: 연결 안 되는 고객은 서버를 못 부른다 → 결정 트리는 100% 클라이언트에서 동작
-   · 자동 재발급(AUTO_REISSUE)은 도도매 체제에서 불가 → 정책 플래그로 봉인 (직계약 후 개방)
+   · 자동 재발급(AUTO_REISSUE)은 위탁 체제에서 불가 → 정책 플래그로 봉인 (직계약 후 개방)
    · 공급사 재동기화 = 사용량/발급 상태 재조회 (usage API) + 실패 시 카톡 에스컬레이션
    · 모든 결과는 온라인 복귀 시 RSQ(품질 그래프)와 carestat에 비콘으로 축적 → 데이터 자산
 
@@ -19,7 +19,7 @@
 
   var POLICY = {
     initialSlaMin: 3,          // 도착 후 최초 연결 대기 (분)
-    autoReissue: false,        // 도도매 체제: 자동 재발급 봉인 (직계약 후 true + 비용정책)
+    autoReissue: false,        // 위탁 체제: 자동 재발급 봉인 (직계약 후 true + 비용정책)
     probeUrl: (window.CARE_API ? window.CARE_API.replace('/api/esim', '/api/rsq')
                                : 'https://jdisim-proxy.vercel.app/api/rsq') + '?ping=1',
   };
@@ -39,7 +39,7 @@
       .catch(function () { if (!done) { done = true; clearTimeout(to); cb({ connected: false, httpsMs: null }); } });
   }
 
-  /* ---------- 결정 트리 (rescue.py 충실 이식 + 도도매 변형) ---------- */
+  /* ---------- 결정 트리 (rescue.py 충실 이식 + 위탁 변형) ---------- */
   function decide(ctx) {
     if (ctx.connected) {
       return { stage: 'RESOLVED', severity: 'info',
@@ -72,7 +72,7 @@
         actions: ['발급·개통·사용량 상태를 재조회합니다.', '프로필과 요금제 상태의 불일치를 검사해요.'],
         reasons: ['GUIDED_FIX_FAILED', 'PROVIDER_RESYNC_REQUIRED'] };
     }
-    // 도도매 체제: 자동 재발급 봉인 → 대체 추천/상담 에스컬레이션
+    // 위탁 체제: 자동 재발급 봉인 → 대체 추천/상담 에스컬레이션
     if (POLICY.autoReissue && ctx.backupBetter && ctx.withinBudget) {
       return { stage: 'AUTO_REISSUE_PENDING', severity: 'critical',
         title: '대체 eSIM을 자동 발급합니다',

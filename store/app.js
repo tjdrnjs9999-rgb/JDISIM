@@ -1767,7 +1767,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       list.push("<strong>비엣텔망 수동 고정:</strong> 신호 연결 시 속도가 느린 Vietnamobile로 자동 지정되는 경우, 셀룰러 설정에서 수동으로 'Viettel'망을 강제 고정해 주세요.");
     }
 
-    if (normalizedCountry.includes('대만') && normalizedCarrier.trim() === 'chunghwa') {   // 11/28 CMI 만 — 조이텔 이심은 실명 등록 불필요(사장님)
+    if (normalizedCountry.includes('대만') && normalizedCarrier.trim() === 'chunghwa') {   // 11/28 CMI 만 — 공급사 이심은 실명 등록 불필요(사장님)
       list.push("<strong>실명 등록(KYC) 필수:</strong> 대만 법에 따라 여권으로 실명 등록을 마쳐야 데이터가 연결돼요. 출국 전 <b>global.cmlink.com/en/real-name</b> 에서 미리 하거나, 현지에서 받은 문자 링크로 등록해 주세요.");
     }
 
@@ -1825,7 +1825,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       list.push("<strong>500GB 장기 요금제 실명인증:</strong> 90일 상품은 30일 이내에 수신되는 링크를 통해 여권 인증을 거쳐야 회선이 유지됩니다.");
     }
 
-    // (2026-11-04) 쓰리(Three) 통신사명 규칙 삭제 — 도도매 시절 산물, 현 카탈로그에 해당 상품 없음. 개통 시점은 activation 데이터가 정본.
+    // (2026-11-04) 쓰리(Three) 통신사명 규칙 삭제 — 위탁 시절 산물, 현 카탈로그에 해당 상품 없음. 개통 시점은 activation 데이터가 정본.
 
     return list;
   }
@@ -2364,8 +2364,8 @@ document.addEventListener('DOMContentLoaded', async () => {
   
   // [PlayAuto Sync] Vercel Serverless Webhook Trigger
   function triggerVercelWebhook(orderData) {
-    // 🧪 사이트(jdisim.co.kr) 주문은 서버에 '테스트 수집'만 한다 — 실제 발주(Joytel/깡심) API는 호출하지 않는다.
-    //    관리자 EMP 화면에 🧪 테스트로 표시됨. (실제 발급은 네이버 스마트스토어 주문만 — collector→Joytel)
+    // 🧪 사이트(jdisim.co.kr) 주문은 서버에 '테스트 수집'만 한다 — 실제 발주(공급사) API는 호출하지 않는다.
+    //    관리자 EMP 화면에 🧪 테스트로 표시됨. (실제 발급은 네이버 스마트스토어 주문만 — collector→공급사)
     try {
       fetch('https://jdisim-proxy.vercel.app/api/order', {
         method: 'POST',

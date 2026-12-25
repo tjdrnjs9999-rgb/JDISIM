@@ -36,7 +36,7 @@
     { c: ['인도'], t: ['<strong>주(State) 이동 시 재부팅:</strong> 주 경계를 넘으며 망이 불안정해지면 기기 재부팅 또는 비행기 모드를 껐다 켜 주세요.'] },
     { c: ['글로벌', '복수국가', '남미', '중동', '아프리카'], t: ['<strong>다국가 환승 시 대처법:</strong> 국가 경유 시 5~10초간 비행기 모드를 켰다 끄거나 재부팅하여 파트너 로밍망을 다시 잡아 주세요.'] },
     { c: ['중국', '홍콩', '마카오'], t: ['<strong>중국 현지 구매 아이폰 사용 불가:</strong> 중국/홍콩/마카오에서 구매한 아이폰은 eSIM 기능이 비활성화되어 사용이 불가합니다.'] },
-    // (2026-11-04) 보다폰·쓰리 통신사명 규칙 삭제 — 도도매 시절 산물. 유럽 로밍(그리스 Vodafone/Wind 등) 25그룹에
+    // (2026-11-04) 보다폰·쓰리 통신사명 규칙 삭제 — 위탁 시절 산물. 유럽 로밍(그리스 Vodafone/Wind 등) 25그룹에
     //   '즉시 개통' 경고가 오탐 발동했음. 개통 시점은 상품 데이터 activation('QR 발급/설치 즉시 개통')이 정본.
     { k: ['오렌지스페인'], t: ['<strong>개통 예약 신청 필수 (Orange):</strong> 결제란에 <strong>실제 도착 예정일 하루 전날</strong>을 개통일로 기입해 주세요.'] },
     { k: ['오렌지프랑스'], t: [
@@ -53,7 +53,7 @@
     RULES.forEach(function (r) {
       var okC = !r.c || r.c.some(function (x) { return nc.indexOf(x.toLowerCase()) !== -1; });
       var okK = !r.k || r.k.some(function (x) { return nk.indexOf(x.toLowerCase()) !== -1; });
-      if (r.kx) okK = okK && r.kx.indexOf(nk.trim()) !== -1;   // 11/28 통신사명 정확히 일치(대만 CMI 'Chunghwa' — 조이텔 이심은 실명 등록 불필요)
+      if (r.kx) okK = okK && r.kx.indexOf(nk.trim()) !== -1;   // 11/28 통신사명 정확히 일치(대만 CMI 'Chunghwa' — 공급사 이심은 실명 등록 불필요)
       if (okC && okK) out.push.apply(out, r.t);
     });
     return out;

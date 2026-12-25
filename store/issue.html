@@ -529,7 +529,7 @@ if (PFACE) {
 var PAL = PFACE
   ? { a: '#2563EB', at: '#1D4ED8', soft: 'rgba(37,99,235,.09)', warm: '#EFF4FF', brd: '#D8E3F8' }
   : { a: '#F1690D', at: '#C2410C', soft: 'rgba(241,105,13,.09)', warm: '#FFF8F2', brd: '#F5DCC2' };
-var ISSUE = new URLSearchParams(location.search).get('issue') || ''; // 발급하기 토큰 (도매 상품 발급 전 — 버튼 누르면 Joytel 발주)
+var ISSUE = new URLSearchParams(location.search).get('issue') || ''; // 발급하기 토큰 (도매 상품 발급 전 — 버튼 누르면 공급사 발주)
 var RV = new URLSearchParams(location.search).get('rv') === '1';
 var _q = new URLSearchParams(location.search);
 var PLAN = _q.get('plan') || '';   // 브리지가 동봉: 구매상품 SKU
@@ -1555,8 +1555,8 @@ function loadCare(){
     });
 }
 
-// ── 발급하기 모드 (도매 상품, 2026-07-22): ?issue=<토큰> → 발급하기 버튼 → Joytel 발주 → QR 폴링 → 케어링크 ──
-// ⚠️ 함수명 Tok 접미사 — 깡심 발급 경로의 doIssue/pollIssue와 이름 충돌 방지 (충돌 시 나중 정의가 덮어써 깡심 경로로 샘)
+// ── 발급하기 모드 (도매 상품, 2026-07-22): ?issue=<토큰> → 발급하기 버튼 → 공급사 발주 → QR 폴링 → 케어링크 ──
+// ⚠️ 함수명 Tok 접미사 — 구 발급 발급 경로의 doIssue/pollIssue와 이름 충돌 방지 (충돌 시 나중 정의가 덮어써 구 발급 경로로 샘)
 function loadIssue(){
   if (!window.CARE_API) return renderError('발급 시스템 준비 중이에요', '잠시 후 다시 시도해 주세요.');
   careGet('action=issue_status&it=' + encodeURIComponent(ISSUE))
@@ -2170,7 +2170,7 @@ function seqFinish(then){
 function doIssue(){
   seqUI();
   if (CARE){
-    // 케어 모드 발급 (2026-07-20): 발급하기 → 프록시 action=issue → 도매(도도매) issue-esim API 호출 → info 폴링으로 QR 수신
+    // 케어 모드 발급 (2026-07-20): 발급하기 → 프록시 action=issue → 공급사 issue-esim API 호출 → info 폴링으로 QR 수신
     var iq = CX ? ('action=issue&t=' + encodeURIComponent(CX)) : ('action=issue&iccid=' + encodeURIComponent(CARE));
     fetch(window.CARE_API + '?' + iq, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ ack: window.__issueAck || null }) })
       .then(function(r){ if(!r.ok) throw 0; return r.json(); })
