@@ -1889,6 +1889,8 @@ if(/(^|[.])esimpartners[.]co[.]kr$/.test(location.hostname))location.replace("/s
   .pw-car .car-main { min-width: 0; flex: 1; }
   .pw-car .car-name { display: block; font-size: 17px; font-weight: 800; color: #101623; letter-spacing: -0.01em; }
   .pw-car .car-sub { display: block; margin-top: 3px; font-size: 13.5px; font-weight: 600; color: #64748B; font-variant-numeric: tabular-nums; }
+  .pw-car .car-carrier { display: block; margin-top: 4px; font-size: 13.5px; font-weight: 600; color: #4E5968; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pw-car.pw-mix .car-sub { margin-top: 2px; font-weight: 500; color: #8B95A1; }
   .pw-car .net { font-size: 12px; font-weight: 900; padding: 5px 11px; border-radius: 999px; flex-shrink: 0; }
   .pw-car .net.local { background: #EAF7F5; color: #157569; }
   .pw-car .net.roam { background: #EFF6FF; color: #2563EB; }
@@ -2851,6 +2853,15 @@ if(/(^|[.])esimpartners[.]co[.]kr$/.test(location.hostname))location.replace("/s
     // 통신사명 표시 정리: 괄호 수식어 제거
     function cleanCarrier(n) {
       return String(n).replace(/\s*\([^)]*(망|티어|다이렉트|현지|실속)[^)]*\)/g, '').trim();
+    }
+    // 추천 목록용 짧은 통신사 표기 (2026-12-27 사장님 "통신사 3개 나열하니까 난잡") — 한 줄, 흔한 이름은 한글로, 4곳 이상·나라별 표기는 묶음 문구
+    const CAR_KO = { 'rakuten mobile': '라쿠텐', 'rakuten': '라쿠텐', 'docomo': '도코모', 'softbank': '소프트뱅크', 'vinaphone': '비나폰', 'viettel': '비엣텔', 'mobifone': '모비폰', 'china unicom': '차이나유니콤', 'china mobile': '차이나모바일', 'china telecom': '차이나텔레콤', 'chunghwa': '중화텔레콤', 'cht(chunghwa)': '중화텔레콤', 'sk telecom': 'SKT' };
+    function carrierShort(n) {
+      const s = cleanCarrier(n);
+      if (s.indexOf('=') >= 0) return '현지 통신사 자동 연결';
+      const t = s.split(/\s*[\/,·]\s*/).map(x => x.trim()).filter(Boolean);
+      if (t.length > 3) return '현지 통신사 자동 연결';
+      return t.map(x => CAR_KO[x.toLowerCase()] || x).join(' · ');
     }
 
     function switchNav(targetView) {
@@ -4058,10 +4069,10 @@ if(/(^|[.])esimpartners[.]co[.]kr$/.test(location.hostname))location.replace("/s
           : ((x.pl.service_type === '데일리' || x.pl.service_type === '무제한') ? '매일 ' + cap : '전체 ' + cap);
         const rst = shortReset(x.pl.product_code);
         const lowTxt = window.jdLowLabel ? window.jdLowLabel(x.pl.product_code) : '';
-        const sub = [x.pl.service_type === '총량' ? '기간 전체 자유 사용' : '매일 리셋', rst, x.g.network_speed || '', lowTxt].filter(Boolean).join(' · ');
-        return `<button type="button" class="pw-car" data-mixidx="${i}" style="width:100%;">
-          <span class="car-main"><span class="car-name">${cleanCarrier(x.g.carrier)} · ${capLbl}${i === bestIdx ? ' <span style="font-size:0.75rem;font-weight:700;color:#B04A06;background:#FFF4EC;border-radius:6px;padding:2px 7px;vertical-align:2px;">최저가</span>' : ''}</span>
-          <span class="car-sub">${sub}</span></span>
+        const sub = [rst, lowTxt].filter(Boolean).join(' · ');
+        return `<button type="button" class="pw-car pw-mix" data-mixidx="${i}" style="width:100%;">
+          <span class="car-main"><span class="car-name">${capLbl}${i === bestIdx ? ' <span style="font-size:0.75rem;font-weight:700;color:#B04A06;background:#FFF4EC;border-radius:6px;padding:2px 7px;vertical-align:2px;">최저가</span>' : ''}</span>
+          <span class="car-carrier">${carrierShort(x.g.carrier)}</span>${sub ? `<span class="car-sub">${sub}</span>` : ''}</span>
           ${NET2[netScope(x.g)] || ''}
           <span style="flex-shrink:0;font-size:1.0625rem;font-weight:800;color:#191F28;font-variant-numeric:tabular-nums;">${x.pl.final_price.toLocaleString()}<span style="font-size:0.75rem;font-weight:500;color:#8B95A1;">원</span></span>
         </button>`;
