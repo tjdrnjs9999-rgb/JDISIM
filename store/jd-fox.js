@@ -4,7 +4,7 @@
  *  ② 다국가 상품이 '맨 앞 나라'로 매칭(글로벌 120국 = 미국 여우, 남미 = 유럽 사진) → 지역 판정
  *  ③ 여우 없는 국가(독일·노르웨이 등)는 옛 사진(images/global.jpg) → 지역 여우로 */
 (function () {
-  var V = '20261125';
+  var V = '20261227';   // 12/27 로고·글자 없는 로미 타일(images/romi/<키>.webp · tools/romi_tile_crop.py) — 원본 aum_<키>.jpg 는 마켓 대표 그림이라 작은 칸에서 조잡해 보임
   var SINGLE = [['중국 홍콩', 'cnhkmo'], ['홍콩', 'hkmo'], ['마카오', 'hkmo'], ['괌', 'gusp'], ['사이판', 'gusp'], ['호주 뉴질랜드', 'aunz'], ['한국 일본', 'krjp'],
     ['북미', 'nam'], ['남미', 'sam'], ['유럽', 'eu'], ['일본', 'jp'], ['베트남', 'vn'], ['태국', 'th'], ['대만', 'tw'], ['중국', 'cn'], ['미국', 'us'], ['하와이', 'us'],
     ['캐나다', 'ca'], ['멕시코', 'mx'], ['필리핀', 'ph'], ['싱가포르', 'sg'], ['말레이시아', 'my'], ['인도네시아', 'id'], ['발리', 'id'], ['캄보디아', 'kh'], ['라오스', 'la'],
@@ -51,5 +51,5 @@
     return 'world';
   }
   window.jdFoxKey = keyOf;
-  window.jdFoxThumb = function (country) { var k = keyOf(country); return k ? 'https://scoreix.co.kr/esimg/aum_' + k + '.jpg?v=' + V : ''; };
+  window.jdFoxThumb = function (country) { var k = keyOf(country); return k ? '/images/romi/' + k + '.webp?v=' + V : ''; };
 })();

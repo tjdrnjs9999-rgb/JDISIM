@@ -113,13 +113,13 @@ if(/(^|\.)esimpartners\.co\.kr$/.test(location.hostname))location.replace("/star
     .hotdest-fox { width: 100%; aspect-ratio: 1 / 1; object-fit: cover; display: block; }
     .hotdest-card:has(.hotdest-fox) .hotdest-body { padding: 0 14px; }
     #rbFab { z-index: 520 !important; }   /* 11/25 UI 감사: 챗봇 버튼이 장바구니 드로어(540)·결제 버튼 위에 뜸 → 아래로 */
-    .jd-kind-pc { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; max-width: 520px; margin: 0 0 18px; }
-    .jd-kind-pc > * { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 13px 16px; border-radius: 14px; border: 1.5px solid #E5E8EB; background: #fff; text-align: left; text-decoration: none; color: #191F28; font-family: inherit; cursor: pointer; }
-    .jd-kind-pc > * b { font-size: 18px; font-weight: 900; }
-    .jd-kind-pc > * span { font-size: 13px; font-weight: 600; color: #6B7684; }
-    .jd-kind-pc > .on { border-color: #F1690D; background: #FFF4EC; box-shadow: 0 4px 14px rgba(241,105,13,0.15); }
-    .jd-kind-pc > .on b { color: #B04A06; }
-    .jd-kind-pc > a:hover { border-color: #FFB48A; }
+    .jd-kind-pc { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; max-width: 520px; margin: 0 0 22px; padding: 4px; border-radius: 16px; background: #F2F4F6; }   /* 12/27 홈 v3: 주황 테두리 카드 → 회색 바탕 흰 알약(강조색은 주 버튼에만) */
+    .jd-kind-pc > * { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 12px 16px; border-radius: 12px; border: none; background: transparent; text-align: left; text-decoration: none; color: #191F28; font-family: inherit; cursor: pointer; }
+    .jd-kind-pc > * b { font-size: 17px; font-weight: 800; color: #6B7684; }
+    .jd-kind-pc > * span { font-size: 13px; font-weight: 500; color: #8B95A1; }
+    .jd-kind-pc > .on { background: #fff; box-shadow: 0 1px 3px rgba(25,31,40,0.10); }
+    .jd-kind-pc > .on b { color: #191F28; } .jd-kind-pc > .on span { color: #6B7684; }
+    .jd-kind-pc > a:hover b { color: #333D4B; }
     .m-hero-title, .hero-video-title { color: #221510 !important; text-shadow: 0 2px 14px rgba(255,255,255,0.8) !important; }
     .m-hero-sub { color: #4a3a30 !important; opacity: 1 !important; }
     .m-hero-badge { background: rgba(255,255,255,0.88) !important; border-color: rgba(241,105,13,0.3) !important; color: #C2410C !important; }
@@ -169,7 +169,7 @@ if(/(^|\.)esimpartners\.co\.kr$/.test(location.hostname))location.replace("/star
     #view-home .hotdest-section .jd-inner { max-width: 1120px; margin: 0 auto; }
     #view-home .hotdest-head { display: flex; align-items: baseline; justify-content: space-between; text-align: left; margin-bottom: var(--jd-s-6); }
     html body .hotdest-title { font-size: var(--jd-t-h2); font-weight: 700; color: var(--jd-gray-900); letter-spacing: -0.01em; background: none; -webkit-text-fill-color: currentColor; margin: 0; }
-    #view-home .hotdest-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--jd-s-4); }
+    #view-home .hotdest-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--jd-s-4); max-width: none; margin: 0; padding: 0; }   /* 12/27: 옛 premium.css 의 폭 1000 가운데 정렬 때문에 제목과 줄이 어긋났음 */
     @media (max-width: 992px) { #view-home .hotdest-grid { grid-template-columns: repeat(2, 1fr); } }
     .hotdest-card { display: flex; align-items: center; gap: var(--jd-s-3); cursor: pointer; }
     .hotdest-body { display: flex; flex-direction: column; gap: 2px; text-align: left; }
@@ -1492,7 +1492,7 @@ if(/(^|\.)esimpartners\.co\.kr$/.test(location.hostname))location.replace("/star
   <script src="https://cdn.portone.io/v2/browser-sdk.js"></script>
   <script src="speed-truth.js?v=20260718b"></script>
   <script src="jd-lowspeed.js?v=20261125a"></script>
-  <script src="jd-fox.js?v=20261125a"></script>
+  <script src="jd-fox.js?v=20261227a"></script>
   <script src="jd-stats.js?v=20261223a" defer></script>
 <script src="jd-visit.js?v=20261224b" defer></script>
   <script src="products-lite.js?v=20261225a"></script>

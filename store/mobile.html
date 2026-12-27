@@ -2219,6 +2219,18 @@ if(/(^|[.])esimpartners[.]co[.]kr$/.test(location.hostname))location.replace("/s
   .jd-fox-grid img { border-radius: 20px; margin-bottom: 8px; transition: transform .12s ease; }
   .jd-fox-grid button:active img { transform: scale(0.95); }
   .jd-fox-grid b { display: block; font-size: 13px; font-weight: 600; color: var(--jd-gray-800, #333D4B); letter-spacing: -0.01em; }
+
+  /* ── 2026-12-27 홈 v3 (쇼핑몰 29곳 조사 반영): 테두리 대신 바탕색으로 나눔 · 로미 타일은 로고·글자 없는 판 · 강조는 한 곳만 ── */
+  #view-home .jd-kind { gap: 4px; padding: 4px; border-radius: 16px; background: var(--jd-gray-100, #F2F4F6); margin: 0 0 18px; }
+  #view-home .jd-kind > * { border: none; border-radius: 12px; background: transparent; padding: 11px 13px; box-shadow: none; }
+  #view-home .jd-kind > * b { font-size: 16px; font-weight: 800; color: var(--jd-gray-600, #6B7684); }
+  #view-home .jd-kind > * span { font-size: 12px; font-weight: 500; color: var(--jd-gray-500, #8B95A1); }
+  #view-home .jd-kind > .on { background: #fff; box-shadow: 0 1px 3px rgba(25, 31, 40, 0.10); }
+  #view-home .jd-kind > .on b { color: var(--jd-gray-900, #191F28); }
+  #view-home .jd-kind > .on span { color: var(--jd-gray-600, #6B7684); }
+  #view-home .jd-sec-title { font-size: 20px; margin: 36px 0 14px; letter-spacing: -0.02em; }
+  #view-home .jd-fox-grid { gap: 18px 12px; margin: 0 0 20px; }
+  #view-home .jd-fox-grid img { border-radius: 24px; }
   .jd-all-btn {
     display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; height: 52px; border: none; border-radius: 14px;
     background: var(--jd-gray-100, #F2F4F6); color: var(--jd-gray-800, #333D4B); font-family: inherit; font-size: 15px; font-weight: 700;
@@ -2439,14 +2451,14 @@ if(/(^|[.])esimpartners[.]co[.]kr$/.test(location.hostname))location.replace("/s
       <div id="homeFeaturedList"></div>
       <!-- 🦊 로미 카드 (2026-11-25 — 국기 이모지 행 → 썸네일 카드, usim.html 과 같은 톤) -->
       <div class="jd-fox-grid">
-        <button type="button" onclick="openBottomSheet('일본')"><img loading="lazy" src="https://scoreix.co.kr/esimg/aum_jp.jpg?v=20261125" alt=""><b>일본</b></button>
-        <button type="button" onclick="openBottomSheet('베트남')"><img loading="lazy" src="https://scoreix.co.kr/esimg/aum_vn.jpg?v=20261125" alt=""><b>베트남</b></button>
-        <button type="button" onclick="openBottomSheet('태국')"><img loading="lazy" src="https://scoreix.co.kr/esimg/aum_th.jpg?v=20261125" alt=""><b>태국</b></button>
-        <button type="button" onclick="openBottomSheet('대만')"><img loading="lazy" src="https://scoreix.co.kr/esimg/aum_tw.jpg?v=20261125" alt=""><b>대만</b></button>
-        <button type="button" onclick="openBottomSheet('중국')"><img loading="lazy" src="https://scoreix.co.kr/esimg/aum_cn.jpg?v=20261125" alt=""><b>중국</b></button>
-        <button type="button" onclick="openBottomSheet('미국')"><img loading="lazy" src="https://scoreix.co.kr/esimg/aum_us.jpg?v=20261125" alt=""><b>미국</b></button>
-        <button type="button" onclick="openBottomSheet('필리핀')"><img loading="lazy" src="https://scoreix.co.kr/esimg/aum_ph.jpg?v=20261125" alt=""><b>필리핀</b></button>
-        <button type="button" onclick="switchNav('store');var b=document.querySelector('#mCatTabs [data-cat=&quot;유럽&quot;]');if(b)b.click();"><img loading="lazy" src="https://scoreix.co.kr/esimg/aum_eu.jpg?v=20261125" alt=""><b>유럽</b></button>
+        <button type="button" onclick="openBottomSheet('일본')"><img loading="lazy" src="/images/romi/jp.webp?v=20261227" alt=""><b>일본</b></button>
+        <button type="button" onclick="openBottomSheet('베트남')"><img loading="lazy" src="/images/romi/vn.webp?v=20261227" alt=""><b>베트남</b></button>
+        <button type="button" onclick="openBottomSheet('태국')"><img loading="lazy" src="/images/romi/th.webp?v=20261227" alt=""><b>태국</b></button>
+        <button type="button" onclick="openBottomSheet('대만')"><img loading="lazy" src="/images/romi/tw.webp?v=20261227" alt=""><b>대만</b></button>
+        <button type="button" onclick="openBottomSheet('중국')"><img loading="lazy" src="/images/romi/cn.webp?v=20261227" alt=""><b>중국</b></button>
+        <button type="button" onclick="openBottomSheet('미국')"><img loading="lazy" src="/images/romi/us.webp?v=20261227" alt=""><b>미국</b></button>
+        <button type="button" onclick="openBottomSheet('필리핀')"><img loading="lazy" src="/images/romi/ph.webp?v=20261227" alt=""><b>필리핀</b></button>
+        <button type="button" onclick="switchNav('store');var b=document.querySelector('#mCatTabs [data-cat=&quot;유럽&quot;]');if(b)b.click();"><img loading="lazy" src="/images/romi/eu.webp?v=20261227" alt=""><b>유럽</b></button>
       </div>
       <button type="button" class="jd-all-btn" onclick="switchNav('store');window.scrollTo(0,0)">전체 나라 보기</button>
     </section>
@@ -2712,7 +2724,7 @@ if(/(^|[.])esimpartners[.]co[.]kr$/.test(location.hostname))location.replace("/s
   <script src="https://cdn.portone.io/v2/browser-sdk.js" defer></script>
   <script src="speed-truth.js?v=20260718b" defer></script>
   <script src="jd-lowspeed.js?v=20261125a" defer></script>
-  <script src="jd-fox.js?v=20261125a"></script>
+  <script src="jd-fox.js?v=20261227a"></script>
   <script src="jd-search.js?v=20261209a"></script>
   <script src="jd-devices.js?v=20260717b" defer></script>
   <script src="jd-precautions.js?v=20261225a" defer></script>
