@@ -2184,6 +2184,48 @@ if(/(^|[.])esimpartners[.]co[.]kr$/.test(location.hostname))location.replace("/s
   .jd-fox-grid button { border: 1px solid #E5E8EB; border-radius: 14px; overflow: hidden; background: #fff; padding: 0 0 9px; font-family: inherit; cursor: pointer; text-align: center; }
   .jd-fox-grid img { width: 100%; aspect-ratio: 1 / 1; object-fit: cover; display: block; background: #F2F4F6; margin-bottom: 7px; }
   .jd-fox-grid b { font-size: 14px; font-weight: 800; color: #191F28; }
+  /* ── 2026-12-27 홈 첫 화면 정리 (사장님: 드롭다운이 일수 칩 뒤로 깔림 · 나라 나열이 난잡 · 전체 나라 보기 버튼) ──
+     · .m-hero-content 의 자식마다 will-change 로 쌓임 맥락이 생겨 뒤 형제(일수·버튼)가 드롭다운 위에 그려졌음 → 검색 칸을 위로 */
+  #view-home .rf-field { z-index: 30; margin-bottom: 14px; }
+  #view-home .rf-field input {
+    height: 54px; border: 1.5px solid transparent !important; border-radius: 14px !important; padding: 0 16px 0 46px !important;
+    background: #F2F4F6 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238B95A1' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.6-3.6'/%3E%3C/svg%3E") no-repeat 15px center / 20px 20px !important;
+    font-weight: 600; transition: background-color .15s ease, border-color .15s ease;
+  }
+  #view-home .rf-field input:focus { background-color: #fff !important; border-color: var(--jd-brand-500, #F1690D) !important; box-shadow: none !important; }
+  #view-home .rf-suggest {
+    top: calc(100% + 8px); padding: 6px !important; border: none !important; border-radius: 16px !important;
+    box-shadow: 0 10px 32px rgba(25, 31, 40, 0.16), 0 0 0 1px rgba(25, 31, 40, 0.05) !important; max-height: 300px !important;
+  }
+  #view-home .rf-suggest-item {
+    display: flex; align-items: center; min-height: 48px; padding: 0 14px; border-radius: 10px;
+    font-size: 16px; font-weight: 600; color: var(--jd-gray-900, #191F28); letter-spacing: -0.01em;
+  }
+  #view-home .rf-suggest-item:hover, #view-home .rf-suggest-item:active { background: var(--jd-gray-100, #F2F4F6); color: var(--jd-gray-900, #191F28); }
+  /* 일수: 두 줄 → 옆으로 미는 한 줄 */
+  #view-home .rf-days {
+    flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; margin: 0 -16px 14px; padding: 0 16px;
+    scrollbar-width: none; -webkit-overflow-scrolling: touch;
+  }
+  #view-home .rf-days::-webkit-scrollbar { display: none; }
+  #view-home .rf-day { height: 38px; padding: 0 16px; }
+  #view-home .rf-go { border-radius: 14px !important; height: 54px; }
+  #view-home .jd-proof { margin: 14px 0 0; text-align: center; }
+  /* 많이 찾는 여행지: 테두리 카드 → 4칸 아이콘 줄 */
+  .jd-fox-grid { grid-template-columns: repeat(4, 1fr); gap: 16px 12px; margin: 14px 0 18px; }
+  .jd-fox-grid button { border: none; border-radius: 0; overflow: visible; background: none; padding: 0; -webkit-tap-highlight-color: transparent; }
+  .jd-fox-grid img { border-radius: 20px; margin-bottom: 8px; transition: transform .12s ease; }
+  .jd-fox-grid button:active img { transform: scale(0.95); }
+  .jd-fox-grid b { display: block; font-size: 13px; font-weight: 600; color: var(--jd-gray-800, #333D4B); letter-spacing: -0.01em; }
+  .jd-all-btn {
+    display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; height: 52px; border: none; border-radius: 14px;
+    background: var(--jd-gray-100, #F2F4F6); color: var(--jd-gray-800, #333D4B); font-family: inherit; font-size: 15px; font-weight: 700;
+    letter-spacing: -0.01em; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  }
+  .jd-all-btn::after {
+    content: ''; width: 7px; height: 7px; border-top: 2px solid var(--jd-gray-500, #8B95A1); border-right: 2px solid var(--jd-gray-500, #8B95A1); transform: rotate(45deg);
+  }
+  .jd-all-btn:active { background: var(--jd-gray-200, #E5E8EB); }
   /* 🦊 스토어 로미 카드 그리드 (2026-11-25 사장님 "esim 페이지도 usim처럼 귀엽게") — 리스트 행 규칙 위에 덮어씀 */
   #view-store #storeProductList.product-list { display: grid !important; grid-template-columns: repeat(3, 1fr) !important; gap: 10px !important; }
   #view-store #storeProductList .store-card {
@@ -2337,7 +2379,6 @@ if(/(^|[.])esimpartners[.]co[.]kr$/.test(location.hostname))location.replace("/s
         </div>
         <button class="rf-go" id="rfGoBtn">요금제 찾기</button>
         <div class="rf-results" id="rfResults"></div>
-        <div class="mobile-marquee" id="mobileCountryChips"></div>
         <div class="jd-proof">미개통 시 100% 환불 · 카카오톡 상담 24시간</div>
       </div>
     </section>
@@ -2401,9 +2442,11 @@ if(/(^|[.])esimpartners[.]co[.]kr$/.test(location.hostname))location.replace("/s
         <button type="button" onclick="openBottomSheet('태국')"><img loading="lazy" src="https://scoreix.co.kr/esimg/aum_th.jpg?v=20261125" alt=""><b>태국</b></button>
         <button type="button" onclick="openBottomSheet('대만')"><img loading="lazy" src="https://scoreix.co.kr/esimg/aum_tw.jpg?v=20261125" alt=""><b>대만</b></button>
         <button type="button" onclick="openBottomSheet('중국')"><img loading="lazy" src="https://scoreix.co.kr/esimg/aum_cn.jpg?v=20261125" alt=""><b>중국</b></button>
+        <button type="button" onclick="openBottomSheet('미국')"><img loading="lazy" src="https://scoreix.co.kr/esimg/aum_us.jpg?v=20261125" alt=""><b>미국</b></button>
+        <button type="button" onclick="openBottomSheet('필리핀')"><img loading="lazy" src="https://scoreix.co.kr/esimg/aum_ph.jpg?v=20261125" alt=""><b>필리핀</b></button>
         <button type="button" onclick="switchNav('store');var b=document.querySelector('#mCatTabs [data-cat=&quot;유럽&quot;]');if(b)b.click();"><img loading="lazy" src="https://scoreix.co.kr/esimg/aum_eu.jpg?v=20261125" alt=""><b>유럽</b></button>
       </div>
-      <button type="button" class="jd-svc-row" style="border-bottom:none;color:#4E5968;" onclick="switchNav('store')"><span class="t">전체 국가 보기</span></button>
+      <button type="button" class="jd-all-btn" onclick="switchNav('store');window.scrollTo(0,0)">전체 나라 보기</button>
     </section>
 
     <!-- 서비스 바로가기 (정본 §5-1: 4카드 → 리스트 4행, 설명 문장 삭제) -->
