@@ -4016,7 +4016,7 @@ if(/(^|[.])esimpartners[.]co[.]kr$/.test(location.hostname))location.replace("/s
           if (selectedDays && parseInt(pl.duration, 10) !== selectedDays) return;
           if (!mn || pl.final_price < mn) mn = pl.final_price;
         }));
-        return `<button type="button" class="pw-car" data-style="${st}"><span class="car-main"><span class="car-name">${m.t}</span><span class="car-sub">${m.s}${mn ? ' · ' + mn.toLocaleString() + '원부터' : ''}</span></span></button>`;
+        return `<button type="button" class="pw-car" data-style="${st}"><span class="car-main"><span class="car-name">${m.t}</span><span class="car-sub">${m.s}</span></span></button>`;
       }).join('');
       box.querySelectorAll('[data-style]').forEach(b => b.addEventListener('click', () => {
         selectedStyle = b.dataset.style;
