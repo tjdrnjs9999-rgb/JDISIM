@@ -3545,7 +3545,7 @@ if(/(^|[.])esimpartners[.]co[.]kr$/.test(location.hostname))location.replace("/s
         </div>
         <a href="${issueHref}" style="display:block;width:100%;max-width:330px;margin-top:16px;text-align:center;padding:15px;border:none;border-radius:12px;background:#F1690D;color:#fff;font-size:0.9375rem;font-weight:700;text-decoration:none;${reduced ? '' : 'animation:tcFade 0.5s ease 0.55s both;'}">지금 QR 발급받기</a>
         <button id="tcDoneBtn" style="width:100%;max-width:330px;margin-top:9px;padding:13px;border:1px solid #D1D6DB;border-radius:12px;background:#fff;color:#4E5968;font-size:0.84375rem;font-weight:700;${reduced ? '' : 'animation:tcFade 0.5s ease 0.65s both;'}">나중에 할게요 — 주문 내역 보기</button>
-        ${(function(){ try { return localStorage.getItem('jd_member_token') ? '' : `<a href="login.html?return=${encodeURIComponent('mobile.html#orders')}" style="display:block;width:100%;max-width:330px;margin-top:9px;text-align:center;padding:11px;border-radius:12px;background:transparent;border:1px dashed #D1D6DB;color:#6B7684;font-weight:500;font-size:0.75rem;text-decoration:none;${reduced ? '' : 'animation:tcFade 0.5s ease 0.75s both;'}">1분 가입하면 <b style="color:#B04A06;">2,000원 쿠폰</b>과 주문·케어링크를 보관해 드려요</a>`; } catch(e){ return ''; } })()}
+        ${(function(){ try { return localStorage.getItem('jd_member_token') ? '' : `<a href="login.html?return=${encodeURIComponent('mobile.html#orders')}" style="display:block;width:100%;max-width:330px;margin-top:9px;text-align:center;padding:11px;border-radius:12px;background:transparent;border:1px dashed #D1D6DB;color:#6B7684;font-weight:500;font-size:0.75rem;text-decoration:none;${reduced ? '' : 'animation:tcFade 0.5s ease 0.75s both;'}">1분 가입하면 주문·케어링크를 보관해 드려요</a>`; } catch(e){ return ''; } })()}
         <div style="width:100%;max-width:330px;margin-top:6px;${reduced ? '' : 'animation:tcFade 0.5s ease 0.85s both;'}">${buildTravelTipsHTML(country)}</div>
         <div style="margin-bottom:auto;"></div>`;
       document.body.appendChild(layer);
@@ -4839,8 +4839,8 @@ if(/(^|[.])esimpartners[.]co[.]kr$/.test(location.hostname))location.replace("/s
       const memberBanner = (function () {
         try { if (localStorage.getItem('jd_member_token')) return ''; } catch (e) { return ''; }
         return '<a href="login.html?return=' + encodeURIComponent('mobile.html#orders') + '" target="_blank" rel="noopener" style="display:block;margin-bottom:12px;padding:16px 16px;border-radius:12px;background:#191F28;color:#fff;text-decoration:none;text-align:left;">'
-          + '<span style="display:block;font-size:15px;font-weight:700;line-height:1.5;"><b style="color:#FFB56B;font-weight:800;">1분 가입</b>하면 <b style="color:#FFB56B;font-weight:800;">2,000원 쿠폰</b>을 바로 드려요</span>'
-          + '<span style="display:block;margin-top:4px;font-size:12px;font-weight:500;opacity:0.72;">전 상품 5% 상시 할인 · 여행 후 웰컴백 쿠폰</span></a>';
+          + '<span style="display:block;font-size:15px;font-weight:700;line-height:1.5;"><b style="color:#FFB56B;font-weight:800;">1분 가입</b>하면 주문·케어링크를 보관해 드려요</span>'
+          + '<span style="display:block;margin-top:4px;font-size:12px;font-weight:500;opacity:0.72;">전 상품 5% 상시 할인</span></a>';
       })();
 
       const body = document.getElementById('checkoutBody');
@@ -6133,7 +6133,7 @@ if(/(^|[.])esimpartners[.]co[.]kr$/.test(location.hostname))location.replace("/s
         '<div style="background:#fff;border:1px solid #E5E8EB;border-radius:12px;padding:16px;margin:0 0 4px;">'
         + '<a href="login.html?return=' + encodeURIComponent('mobile.html#orders') + '" style="display:flex;align-items:center;gap:13px;text-decoration:none;">'
         +   '<span style="flex:1;min-width:0;">'
-        +     '<span style="display:block;font-size:0.9375rem;font-weight:700;color:#191F28;">가입하면 <b style="color:#B04A06;">2,000원 쿠폰</b>을 드려요</span>'
+        +     '<span style="display:block;font-size:0.9375rem;font-weight:700;color:#191F28;">가입하면 주문·케어링크를 보관해 드려요</span>'
         +     '<span style="display:block;font-size:0.75rem;font-weight:500;color:#6B7684;margin-top:3px;">휴대폰 인증 1분 · 모든 기기에서 주문·케어링크 확인</span>'
         +   '</span>'
         +   '<span style="flex-shrink:0;background:#F1690D;color:#fff;font-size:0.84375rem;font-weight:700;padding:10px 16px;border-radius:12px;">로그인</span></a>'
@@ -6164,7 +6164,7 @@ if(/(^|[.])esimpartners[.]co[.]kr$/.test(location.hostname))location.replace("/s
             + '<div style="font-size:0.75rem;font-weight:500;color:#6B7684;margin-top:3px;">' + (c.note ? esc(c.note) + ' · ' : '') + (c.expires ? esc(c.expires) + '까지' : '기한 없음') + (c.min_order ? ' · ' + Number(c.min_order).toLocaleString() + '원 이상 주문 시' : '') + ' · 코드 <b style="font-family:monospace;">' + esc(c.code) + '</b></div>'
             + '<div style="font-size:0.75rem;font-weight:500;color:#6B7684;margin-top:4px;">결제 직전 화면에 자동으로 떠요 — 누르면 바로 적용돼요</div></div>';
         });
-        if (!fresh.length) html += '<div style="margin:0 12px 8px;padding:12px;text-align:center;font-size:0.75rem;font-weight:500;color:#6B7684;background:#F9FAFB;border:1px solid #F2F4F6;border-radius:12px;">사용 가능한 쿠폰이 없어요 — 여행 다녀오시면 웰컴백 쿠폰이 도착해요</div>';
+        if (!fresh.length) html += '<div style="margin:0 12px 8px;padding:12px;text-align:center;font-size:0.75rem;font-weight:500;color:#6B7684;background:#F9FAFB;border:1px solid #F2F4F6;border-radius:12px;">사용 가능한 쿠폰이 없어요</div>';
         if (deadCoupons.length) {
           html += '<details style="margin:0 12px 10px;"><summary style="font-size:0.75rem;font-weight:500;color:#8B95A1;cursor:pointer;list-style:none;">지난 쿠폰 ' + deadCoupons.length + '장 보기</summary>';
           deadCoupons.forEach(function (c) {
