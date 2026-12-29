@@ -1836,7 +1836,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   var JD_COST_MARKUP = 1.06;
   function pcCouponValue(c, base) {
     if (!c) return 0;
-    if (c.type !== 'cost') return Math.min(Number(c.amount) || 0, base);
+    if (c.type !== 'cost') return Math.min(c.rate ? Math.floor(base * Number(c.rate) / 1000) * 10 : (Number(c.amount) || 0), base);   // rate = 정률 쿠폰(%) (2026-12-29)
     if (!checkoutItems || checkoutItems.length !== 1) return 0;      // 원가권은 단일 상품만
     var it = checkoutItems[0];
     var fx = PC_COST_FX[it.plan.unit];
@@ -1884,7 +1884,7 @@ document.addEventListener('DOMContentLoaded', async () => {
           + '<div style="font-size:0.8rem;font-weight:800;color:var(--accent);margin-bottom:6px;">쿠폰 적용</div>'
           + usable.slice(0, 3).map(function (c, i) {
               var v = pcCouponValue(c, orderTotal);
-              var lab = c.type === 'cost' ? (v > 0 ? '-' + v.toLocaleString() + '원 (원가 적용)' : (checkoutItems.length !== 1 ? '단일 상품 결제에서만' : '이 상품 적용불가')) : '-' + Number(c.amount).toLocaleString() + '원';
+              var lab = c.type === 'cost' ? (v > 0 ? '-' + v.toLocaleString() + '원 (원가 적용)' : (checkoutItems.length !== 1 ? '단일 상품 결제에서만' : '이 상품 적용불가')) : (c.rate ? Number(c.rate) + '% 할인 (-' + v.toLocaleString() + '원)' : '-' + Number(c.amount).toLocaleString() + '원');
               return '<label style="display:flex;align-items:center;gap:8px;padding:5px 0;cursor:pointer;font-size:0.84rem;font-weight:700;color:var(--text-main);"><input type="radio" name="pcCoupon" value="' + i + '" style="width:17px;height:17px;accent-color:#F2751F;"><span style="flex:1;">' + String(c.name).replace(/</g, '&lt;') + ' <b style="color:var(--accent);">' + lab + '</b></span></label>';
             }).join('')
           + '<label style="display:flex;align-items:center;gap:8px;padding:5px 0;cursor:pointer;font-size:0.84rem;font-weight:700;color:var(--text-muted);"><input type="radio" name="pcCoupon" value="-1" checked style="width:17px;height:17px;accent-color:#F2751F;"><span>적용 안 함</span></label></div>';

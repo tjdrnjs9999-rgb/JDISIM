@@ -5001,7 +5001,7 @@ if(/(^|[.])esimpartners[.]co[.]kr$/.test(location.hostname))location.replace("/s
     var JD_COST_MARKUP = 1.06;
     function couponValue(c) {
       if (!c) return 0;
-      if (c.type !== 'cost') return Number(c.amount) || 0;
+      if (c.type !== 'cost') return c.rate ? (activePlan ? Math.floor(activePlan.final_price * purchaseQty * Number(c.rate) / 1000) * 10 : 0) : (Number(c.amount) || 0);   // rate = 정률 쿠폰(%) — 10원 단위 내림 (2026-12-29)
       if (!activePlan) return 0;
       var fx = COST_FX[activePlan.unit];
       if (!fx) return 0; // 환율 미확정 상품 — 원가권 적용 불가
@@ -5054,7 +5054,7 @@ if(/(^|[.])esimpartners[.]co[.]kr$/.test(location.hostname))location.replace("/s
           if (!box || !usable.length) return;
           box.innerHTML = '<div class="ck-card" style="margin:0;border:1.5px dashed rgba(241,105,13,0.45);background:rgba(241,105,13,0.04);">'
             + '<div class="ck-label">쿠폰 적용</div>'
-            + usable.slice(0, 3).map((c, i) => '<label style="display:flex;align-items:center;gap:9px;padding:6px 0;cursor:pointer;font-size:13px;font-weight:700;color:#5D5049;"><input type="radio" name="ckCoupon" value="' + i + '" style="width:19px;height:19px;accent-color:#F1690D;"><span style="flex:1;">' + c.name.replace(/</g, '&lt;') + ' <b style="color:#F1690D;">' + (c.type === 'cost' ? (couponValue(c) > 0 ? '-' + couponValue(c).toLocaleString() + '원 (원가 적용)' : '이 상품 적용불가') : '-' + Number(c.amount).toLocaleString() + '원') + '</b></span></label>').join('')
+            + usable.slice(0, 3).map((c, i) => '<label style="display:flex;align-items:center;gap:9px;padding:6px 0;cursor:pointer;font-size:13px;font-weight:700;color:#5D5049;"><input type="radio" name="ckCoupon" value="' + i + '" style="width:19px;height:19px;accent-color:#F1690D;"><span style="flex:1;">' + c.name.replace(/</g, '&lt;') + ' <b style="color:#F1690D;">' + (c.type === 'cost' ? (couponValue(c) > 0 ? '-' + couponValue(c).toLocaleString() + '원 (원가 적용)' : '이 상품 적용불가') : (c.rate ? Number(c.rate) + '% 할인 (-' + couponValue(c).toLocaleString() + '원)' : '-' + Number(c.amount).toLocaleString() + '원')) + '</b></span></label>').join('')
             + '<label style="display:flex;align-items:center;gap:9px;padding:6px 0;cursor:pointer;font-size:13px;font-weight:700;color:#8a7a6d;"><input type="radio" name="ckCoupon" value="-1" checked style="width:19px;height:19px;accent-color:#F1690D;"><span>적용 안 함</span></label></div>';
           box.style.display = 'block';
           box.querySelectorAll('input[name="ckCoupon"]').forEach(r => r.addEventListener('change', function () {
@@ -6158,7 +6158,7 @@ if(/(^|[.])esimpartners[.]co[.]kr$/.test(location.hostname))location.replace("/s
         html += '<div style="margin:0 12px 7px;font-size:0.84375rem;font-weight:700;color:#191F28;">내 쿠폰 <b style="color:#B04A06;">' + fresh.length + '장</b></div>';
         fresh.forEach(function (c) {
           var isCost = c.type === 'cost';
-          var amt = isCost ? '<b style="color:#B04A06;">어떤 상품이든 원가로</b>' : '<b style="color:#B04A06;">' + Number(c.amount || 0).toLocaleString() + '원</b>';
+          var amt = isCost ? '<b style="color:#B04A06;">어떤 상품이든 원가로</b>' : '<b style="color:#B04A06;">' + (c.rate ? Number(c.rate) + '% 할인' : Number(c.amount || 0).toLocaleString() + '원') + '</b>';
           html += '<div style="margin:0 12px 8px;padding:12px 14px;border:1px solid #FFE4D1;border-radius:12px;background:#FFF4EC;">'
             + '<div style="font-size:0.84375rem;font-weight:700;color:#191F28;">' + esc(c.name) + ' ' + amt + '</div>'
             + '<div style="font-size:0.75rem;font-weight:500;color:#6B7684;margin-top:3px;">' + (c.note ? esc(c.note) + ' · ' : '') + (c.expires ? esc(c.expires) + '까지' : '기한 없음') + (c.min_order ? ' · ' + Number(c.min_order).toLocaleString() + '원 이상 주문 시' : '') + ' · 코드 <b style="font-family:monospace;">' + esc(c.code) + '</b></div>'
@@ -6168,7 +6168,7 @@ if(/(^|[.])esimpartners[.]co[.]kr$/.test(location.hostname))location.replace("/s
         if (deadCoupons.length) {
           html += '<details style="margin:0 12px 10px;"><summary style="font-size:0.75rem;font-weight:500;color:#8B95A1;cursor:pointer;list-style:none;">지난 쿠폰 ' + deadCoupons.length + '장 보기</summary>';
           deadCoupons.forEach(function (c) {
-            html += '<div style="margin-top:6px;padding:9px 12px;border:1px solid #F2F4F6;border-radius:12px;background:#F9FAFB;opacity:0.7;font-size:0.75rem;font-weight:500;color:#6B7684;">' + esc(c.name) + ' · ' + (c.type === 'cost' ? '원가 구매권' : Number(c.amount || 0).toLocaleString() + '원') + ' · ' + (c.used ? '사용 완료' : '기간 만료') + '</div>';
+            html += '<div style="margin-top:6px;padding:9px 12px;border:1px solid #F2F4F6;border-radius:12px;background:#F9FAFB;opacity:0.7;font-size:0.75rem;font-weight:500;color:#6B7684;">' + esc(c.name) + ' · ' + (c.type === 'cost' ? '원가 구매권' : (c.rate ? Number(c.rate) + '% 할인' : Number(c.amount || 0).toLocaleString() + '원')) + ' · ' + (c.used ? '사용 완료' : '기간 만료') + '</div>';
           });
           html += '</details>';
         }
