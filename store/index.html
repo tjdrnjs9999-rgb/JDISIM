@@ -1260,8 +1260,11 @@ if(/(^|\.)esimpartners\.co\.kr$/.test(location.hostname))location.replace("/star
             <div class="pay-method-btn" data-method="tosspay" style="display:none;">
               토스페이
             </div>
-            <!-- 신용·체크카드: 카드 PG 계약 완료 후 오픈 (카카오페이 단독 심사 요건으로 임시 제거) -->
+            <div class="pay-method-btn" data-method="card">
+              신용·체크카드
+            </div>
           </div>
+          <p id="payCardNote" style="display:none;margin:8px 0 0;font-size:0.8rem;line-height:1.5;color:#B04A06;font-weight:600;">카드 결제는 카드사 심사 중인 테스트 결제예요. 주문이 접수되지 않으니 구매는 카카오페이로 해 주세요.</p>
         </div>
 
         <!-- 24시간 긴급 안심 케어 무료 보증 뱃지 -->
@@ -1536,7 +1539,7 @@ if(/(^|\.)esimpartners\.co\.kr$/.test(location.hostname))location.replace("/star
   <script src="jdisim-datacalc.js?v=20260713" defer></script>
   <script src="jd-devices.js?v=20260717b"></script>
   <script src="jd-search.js?v=20261209a"></script>
-  <script src="app.js?v=20261230a"></script>
+  <script src="app.js?v=20261230b"></script>
   <!-- globe.js 로드 제거 (정본 §7-A-2): 지구본 섹션은 display:none 보존 -->
   <!-- 히어로 검색 프록시 (정본 §2-1): #heroSearchInput → 서제스트 → 스토어 검색 위임 -->
   <script>

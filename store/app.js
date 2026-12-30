@@ -7,6 +7,7 @@ let PORTONE_MERCHANT_ID = "imp19278797";
     let PORTONE_STORE_ID = "";
     let PORTONE_CHANNEL_KEY = "";
     let PORTONE_CARD_CHANNEL_KEY = ""; // 카드 실채널 계약 전까지 빈값 — 빈값이면 카드 버튼 숨김
+    let PORTONE_CARD_TEST = false;     // 2026-12-30 카드 채널이 포트원 테스트 채널(카드사 심사용)이면 true — 결제창만 열리고 주문은 만들지 않음
 let PORTONE_PG_PROVIDER = "kakaopay.TC0ONETIME";
 // 신용·체크카드 일반결제 PG (현재 KG이니시스 테스트 채널 - 실계약 후 실채널 코드로 교체)
 let CARD_PG_PROVIDER = "html5_inicis.INIpayTest";
@@ -329,6 +330,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             if (key === 'PORTONE_STORE_ID') PORTONE_STORE_ID = val;
             if (key === 'PORTONE_CHANNEL_KEY') PORTONE_CHANNEL_KEY = val;
             if (key === 'PORTONE_CARD_CHANNEL_KEY') PORTONE_CARD_CHANNEL_KEY = val;
+            if (key === 'PORTONE_CARD_TEST') PORTONE_CARD_TEST = (val === '1');
           }
         });
       }
@@ -2365,10 +2367,13 @@ document.addEventListener('DOMContentLoaded', async () => {
       if (window.PortOne && PORTONE_STORE_ID) {
         // 카카오페이 채널 = EASY_PAY / 카드는 실채널 키가 있을 때만 (2026-08-11 실결제 개시)
         const v2Card = method === 'card' && PORTONE_CARD_CHANNEL_KEY;
+        const cardTest = !!(v2Card && PORTONE_CARD_TEST);
+        // 카드사 심사 기간: 테스트 결제창 — 손님이 실제 주문으로 착각하지 않게 열기 전에 한 번 알림
+        if (cardTest && !confirm("카드 결제는 지금 카드사 심사 중인 테스트 결제예요.\n결제창은 열리지만 주문은 접수되지 않아요. 구매는 카카오페이로 해 주세요.\n\n테스트 결제창을 열까요?")) return;
         window.PortOne.requestPayment({
           storeId: PORTONE_STORE_ID,
           channelKey: v2Card ? PORTONE_CARD_CHANNEL_KEY : PORTONE_CHANNEL_KEY,
-          paymentId: orderCode,
+          paymentId: v2Card ? orderCode.replace(/[^A-Za-z0-9]/g, '').slice(0, 32) : orderCode,   // 한국결제네트웍스: 영문·숫자 32자 이하만
           orderName: paymentName,
           totalAmount: priceVal,
           currency: "CURRENCY_KRW",
@@ -2388,6 +2393,8 @@ document.addEventListener('DOMContentLoaded', async () => {
           if (rsp.code != null) {
             // 실결제 모드 — 결제 없이 주문이 생기면 안 되므로 가상결제 우회 없음
             alert(`결제가 완료되지 않았습니다.\n사유: ${rsp.message}`);
+          } else if (cardTest) {
+            alert("카드 결제는 아직 심사 중이라 테스트로만 처리됐어요.\n주문은 접수되지 않았습니다. 카카오페이로 다시 결제해 주세요.");   // 테스트 채널 결제 — 주문을 만들지 않음(서버도 발급으로 안 넘김)
           } else {
             submitPayment(orderCode, priceVal);
           }
@@ -3415,6 +3422,8 @@ document.addEventListener('DOMContentLoaded', async () => {
         payGroup.querySelectorAll('.pay-method-btn').forEach(b => b.classList.remove('selected'));
         btn.classList.add('selected');
         window.selectedPayMethod = btn.getAttribute('data-method');
+        const cn = document.getElementById('payCardNote');
+        if (cn) cn.style.display = (window.selectedPayMethod === 'card' && PORTONE_CARD_TEST) ? 'block' : 'none';
       });
       // 2026-12-30 토스페이 버튼 — 서버에 키가 들어가 있을 때만 보임
       const tossBtn = payGroup.querySelector('[data-method="tosspay"]');
