@@ -4784,6 +4784,7 @@ if(/(^|[.])esimpartners[.]co[.]kr$/.test(location.hostname))location.replace("/s
         const response = await fetch('pay.env');
         if (response.ok) {
           const text = await response.text();
+          let __cardPreview = false;
           text.split('\n').forEach(line => {
             const trimmed = line.trim();
             if (!trimmed || trimmed.startsWith('#')) return;
@@ -4797,8 +4798,11 @@ if(/(^|[.])esimpartners[.]co[.]kr$/.test(location.hostname))location.replace("/s
               if (key === 'PORTONE_CHANNEL_KEY') PORTONE_CHANNEL_KEY = val;
               if (key === 'PORTONE_CARD_CHANNEL_KEY') PORTONE_CARD_CHANNEL_KEY = val;
               if (key === 'PORTONE_CARD_TEST') PORTONE_CARD_TEST = (val === '1');
+              if (key === 'PORTONE_CARD_PREVIEW') __cardPreview = (val === '1');
             }
           });
+          // 2026-12-30 카드 미리보기 — pay.env 에 PORTONE_CARD_PREVIEW=1 이면 주소에 ?cardtest=1 을 붙여 들어온 창에서만 카드 버튼이 보임(일반 손님에겐 숨김)
+          if (__cardPreview) { let ok = false; try { if (/[?&]cardtest=1/.test(location.search)) sessionStorage.setItem('jd_cardtest', '1'); ok = sessionStorage.getItem('jd_cardtest') === '1'; } catch (e) {} if (!ok) PORTONE_CARD_CHANNEL_KEY = ''; }
         }
       } catch (e) {
         console.warn("Env load failed", e);
