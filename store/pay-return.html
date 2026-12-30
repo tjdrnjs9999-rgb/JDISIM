@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>결제 확인 중… | JDISIM</title>
+<style>body{font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;background:#fff;color:#191F28}p{font-size:16px;font-weight:700;text-align:center;line-height:1.6;padding:0 20px}</style>
+</head>
+<body>
+<p id="m">결제를 확인하고 있어요…</p>
+<script>
+// 토스페이 결제창(새 창)에서 돌아오는 화면 (2026-12-30) — 원래 창에 '끝났다'고만 알리고 닫는다. 결제됐는지는 원래 창이 서버에 직접 확인한다.
+(function () {
+  var q = new URLSearchParams(location.search);
+  var cancel = q.get('tosscancel') != null;
+  var no = q.get('orderNo') || '';
+  try { if (!/^[A-Za-z0-9_-]{8,48}$/.test(no)) no = (window.opener && window.opener.sessionStorage.getItem('jd_toss_no')) || ''; } catch (e) {}
+  var sent = false;
+  try { if (window.opener && !window.opener.closed) { window.opener.postMessage({ jdToss: 1, orderNo: no, cancel: cancel }, location.origin); sent = true; } } catch (e) {}
+  var m = document.getElementById('m');
+  if (sent) { m.textContent = cancel ? '결제를 취소했어요. 이 창은 닫으셔도 돼요.' : '결제가 끝났어요. 이 창은 곧 닫혀요.'; setTimeout(function () { try { window.close(); } catch (e) {} }, 600); }
+  else { m.textContent = cancel ? '결제를 취소했어요.' : '결제가 끝났어요. 발급 링크를 카카오 알림톡으로 보내 드려요.'; setTimeout(function () { location.replace('/'); }, 2500); }
+})();
+</script>
+</body>
+</html>

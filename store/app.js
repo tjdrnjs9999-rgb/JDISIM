@@ -845,6 +845,25 @@ document.addEventListener('DOMContentLoaded', async () => {
     return '🌏';
   }
 
+  // 2026-12-30 다국가 상품의 "나라=통신사 / 통신사 / 나라=…" 한 줄을 나라별로 나눔(사장님: 상세 창이 지저분함 → 제목·요약에는 안 쓰고 접힌 표로)
+  function jdCarrierMap(str) {
+    const out = [];
+    String(str || '').split('/').forEach(tk => {
+      let t = tk.trim().replace(/\s*외$/, ''); if (!t) return;
+      const i = t.indexOf('=');
+      if (i > 0) out.push({ c: t.slice(0, i).trim(), n: [t.slice(i + 1).trim()].filter(Boolean) });
+      else if (out.length) out[out.length - 1].n.push(t);
+    });
+    return out;
+  }
+  function jdCarrierMapHTML(str) {
+    const m = jdCarrierMap(str); if (!m.length) return '';
+    const e = v => String(v).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+    const cut = /외\s*$/.test(String(str || '').trim());   // 원본이 길어서 잘린 목록이면 '주요 나라'로 표기
+    return `<details class="jd-prebuy" style="margin-top:10px;"><summary>${cut ? '주요 나라 연결 통신사 보기' : '나라별 연결 통신사 보기 (' + m.length + '곳)'}</summary>
+      <div class="jd-prebuy-body" style="display:grid;grid-template-columns:auto 1fr;gap:6px 14px;">${m.map(x => `<b style="white-space:nowrap;">${e(x.c)}</b><span>${e(x.n.join(' · '))}</span>`).join('')}</div></details>`;
+  }
+
   // 통신사 컴팩트 표기 (2026-08-11 사장님: "상품명 컴팩트하게") — 중복·별칭 정리 후 2개 + "외 N"
   function jdCompactCarriers(carriers) {
     // 다국가 상품의 "국가=통신사" 매핑 나열은 개별 나열 대신 요약 한 줄로
@@ -1056,6 +1075,8 @@ document.addEventListener('DOMContentLoaded', async () => {
   // ===== 드롭다운 현대화: select를 숨기고 알약/카드 UI로 변환 =====
   // 표시용 통신사명 정리: 괄호 수식어 제거 (내부 값은 원본 유지)
   function cleanCarrierName(name) {
+    // 2026-12-30 다국가 상품의 "나라=통신사 / …" 나열은 어디서든 한 줄 문구로(나라별 통신사는 상세 창의 접힌 표에서 봄)
+    if (String(name).includes('=')) return '국가별 현지 통신사 자동 연결';
     return String(name).replace(/\s*\([^)]*(망|티어|다이렉트|현지)[^)]*\)/g, '').trim();
   }
   window.cleanCarrierName = cleanCarrierName;
@@ -1285,7 +1306,7 @@ document.addEventListener('DOMContentLoaded', async () => {
           const best = i === bestIdx ? ' <span class="pcw-best-badge">최저가</span>' : '';
           // 통신사를 제목 줄로 승격 — 통합 리스트에서 같은 용량·기간이 "같은 상품 두 가격"으로 읽히던 문제 (2026-09-07 사장님)
           const netTxt = x.g.network_type === '로컬망' ? '<span class="pcw-net local">현지망</span>' : '<span class="pcw-net roaming">로밍망</span>';
-          const main = `${capLbl} <span style="color:var(--jd-gray-500);">· ${x.d}일</span> <span style="color:var(--jd-gray-500);font-weight:600;">— ${window.cleanCarrierName(x.g.carrier)}</span> ${netTxt}${best}`;
+          const main = `${capLbl} <span style="color:var(--jd-gray-500);">· ${x.d}일</span> ${String(x.g.carrier || '').includes('=') ? '' : `<span style="color:var(--jd-gray-500);font-weight:600;">— ${window.cleanCarrierName(x.g.carrier)}</span>`} ${netTxt}${best}`;
           const lowTxt = window.jdLowLabel ? window.jdLowLabel(x.pl.product_code) : '';
           const sub = `<span> ${[x.g.network_speed || '', (x.pl.service_type === '총량' ? '기간 내 자유 사용' : '매일 리셋'), lowTxt].filter(Boolean).join(' · ')}</span>`;
           return rowBtn(`class="pcw-item pcw-row" data-i="${i}"`, main, sub,
@@ -1421,14 +1442,15 @@ document.addEventListener('DOMContentLoaded', async () => {
       <div>
         <div class="modal-header">
           <div class="modal-category">${p.category}</div>
-          <h2 class="modal-title">${window.jdCountryLabel(p.country)} eSIM · ${window.cleanCarrierName(p.carrier)}</h2>
+          <h2 class="modal-title">${window.jdCountryLabel(p.country)} eSIM${String(p.carrier || '').includes('=') ? '' : ' · ' + window.cleanCarrierName(p.carrier)}</h2>
         </div>
 
         <div class="config-group">
           <div class="pcw-picked">
             <div class="pcw-picked-main">${summaryDataLabel} · ${activeDuration}일</div>
-            <div class="pcw-picked-sub">${window.cleanCarrierName(p.carrier)} · ${p.network_type === '로컬망' ? '현지망' : '로밍망'} · ${activePlan.service_type === '총량' ? '기간 내 자유 사용' : '매일 리셋'}</div>
+            <div class="pcw-picked-sub">${String(p.carrier || '').includes('=') ? '국가별 현지 통신사 자동 연결' : window.cleanCarrierName(p.carrier)} · ${p.network_type === '로컬망' ? '현지망' : '로밍망'} · ${activePlan.service_type === '총량' ? '기간 내 자유 사용' : '매일 리셋'}</div>
           </div>
+          ${String(p.carrier || '').includes('=') ? jdCarrierMapHTML(p.carrier) : ''}
           <div style="margin-top:10px;">
             <button type="button" class="pcw-chip" data-step="1">${activeDuration}일 변경 ${JD_PENCIL_SVG}</button>
             <button type="button" class="pcw-chip" data-step="2">${(STYLE_META_PC[window.__pcwStyle] || {}).t || window.__pcwStyle || '전체 보기'} 변경 ${JD_PENCIL_SVG}</button>
@@ -2293,6 +2315,46 @@ document.addEventListener('DOMContentLoaded', async () => {
     const randNum = Math.floor(1000 + Math.random() * 9000);
     const dateStr = new Date().toISOString().slice(0, 10).replace(/-/g, '');
     const orderCode = `ESIM-${dateStr}-${randNum}`;
+
+    // 2026-12-30 토스페이(직접 연동) — 새 창에서 결제하고, 끝나면 서버(토스에 직접 확인)에 결제됐는지 물은 뒤 주문을 마친다
+    if (window.selectedPayMethod === 'tosspay' && window.__tossReady === true) {
+      const tossCode = `ESIM-${dateStr}-${randNum}-${Date.now().toString(36)}`;   // 토스 주문번호는 영원히 겹치면 안 됨
+      const ORDER_API = 'https://jdisim-proxy.vercel.app/api/order';
+      const win = window.open('about:blank', 'jdTossPay', 'width=480,height=760');   // 누른 순간 열어야 팝업 차단에 안 걸림
+      if (!win) { alert('팝업이 차단됐어요.\n주소창 오른쪽의 팝업 차단을 풀고 다시 눌러 주세요.'); return; }
+      let done = false, timer = null;
+      const stop = () => { if (timer) { clearInterval(timer); timer = null; } window.removeEventListener('message', onMsg); };
+      const check = (last) => fetch(ORDER_API, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ tosspay: { status: tossCode } }) })
+        .then(r => r.json()).then(j => {
+          if (done) return;
+          if (j && j.paid) { done = true; stop(); try { win.close(); } catch (e) {} submitPayment(tossCode, priceVal); }
+          else if (j && j.test) { done = true; stop(); try { win.close(); } catch (e) {} alert('테스트 결제예요. 실제 주문으로 처리되지 않아요.'); }
+          else if (last) { done = true; stop(); alert('결제가 완료되지 않았어요.\n결제하셨다면 잠시 뒤 카카오 알림톡으로 발급 링크가 와요.'); }
+        }).catch(() => {});
+      function onMsg(ev) { if (ev.origin === location.origin && ev.data && ev.data.jdToss && ev.data.orderNo === tossCode) { if (ev.data.cancel) { done = true; stop(); try { win.close(); } catch (e) {} } else check(false); } }
+      window.addEventListener('message', onMsg);
+      fetch(ORDER_API, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ tosspay: { create: {
+        orderNo: tossCode, amount: priceVal, orderName: paymentName, ret: 'pc',
+        custom: {
+          sku: checkoutItems[0].plan.product_code, qty: checkoutItems[0].quantity || checkoutItems[0].qty || 1,
+          items: checkoutItems.map(it => ({ sku: it.plan.product_code, qty: it.quantity || it.qty || 1 })).slice(0, 10),
+          name: buyerName, phone: phone, email: email, amount: priceVal
+        }
+      } } }) }).then(r => r.json()).then(j => {
+        if (!j || !j.checkoutPage) { stop(); try { win.close(); } catch (e) {} alert('토스페이 결제창을 열지 못했어요. ' + ((j && j.error) || '') + '\n카카오페이로 결제하거나 잠시 후 다시 시도해 주세요.'); return; }
+        try { sessionStorage.setItem('jd_toss_no', tossCode); } catch (e) {}
+        win.location.href = j.checkoutPage;
+        let n = 0;
+        timer = setInterval(() => {      // 창이 닫혔거나(손님이 닫음) 3초마다 결제됐는지 확인 — 최대 20분
+          if (done) return stop();
+          let closed = false; try { closed = win.closed; } catch (e) {}
+          if (closed) { clearInterval(timer); timer = null; setTimeout(() => check(true), 1200); return; }
+          if (++n > 400) { stop(); return; }
+          if (n % 2 === 0) check(false);
+        }, 1500);
+      }).catch(() => { stop(); try { win.close(); } catch (e) {} alert('토스페이 결제창을 열지 못했어요.\n네트워크 확인 후 다시 시도해 주세요.'); });
+      return;
+    }
 
     if (window.IMP) {
       // 선택된 결제 수단에 따라 PG 분기 (카카오페이 / 신용·체크카드)
@@ -3354,6 +3416,10 @@ document.addEventListener('DOMContentLoaded', async () => {
         btn.classList.add('selected');
         window.selectedPayMethod = btn.getAttribute('data-method');
       });
+      // 2026-12-30 토스페이 버튼 — 서버에 키가 들어가 있을 때만 보임
+      const tossBtn = payGroup.querySelector('[data-method="tosspay"]');
+      if (tossBtn) fetch('https://jdisim-proxy.vercel.app/api/order', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ tosspay: { ready: 1 } }) })
+        .then(r => r.json()).then(j => { let tt = false; try { if (/[?&]tosstest=1/.test(location.search)) sessionStorage.setItem('jd_tosstest', '1'); tt = sessionStorage.getItem('jd_tosstest') === '1'; } catch (e) {} window.__tossReady = !!(j && (j.ready || (j.test && tt))); if (window.__tossReady) tossBtn.style.display = ''; }).catch(() => { window.__tossReady = false; });
       // 실결제 개시(2026-08-11): 카드 실채널 계약 전 — 카드 버튼 숨김(카카오페이 단일). 카드 채널 키가 생기면 자동 복귀.
       if (PORTONE_STORE_ID && !PORTONE_CARD_CHANNEL_KEY) {
         const cardBtn = payGroup.querySelector('[data-method="card"]');
