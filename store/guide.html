@@ -123,6 +123,14 @@
     }
     .g-hub-btn.hot { border-color: rgba(241,105,13, 0.45); }
     .g-hub-btn.hot .hi::after { content: ' 🔥'; font-size: 0.9rem; }
+    .g-links { display: grid; gap: 9px; margin: 22px 0 4px; }
+    .g-links-t { font-size: 0.78rem; font-weight: 800; letter-spacing: 0.06em; color: var(--dim); margin: 0 2px 2px; }
+    .g-link { display: flex; align-items: center; gap: 12px; padding: 15px 15px; background: #fff; border: 1.5px solid var(--line); border-radius: 16px; text-decoration: none; color: var(--ink); transition: all .17s ease; }
+    .g-link:hover { border-color: var(--brand); }
+    .g-link .li { font-size: 1.4rem; line-height: 1; flex: none; }
+    .g-link b { display: block; font-size: 0.95rem; font-weight: 800; letter-spacing: -0.01em; }
+    .g-link small { display: block; font-size: 0.78rem; font-weight: 600; color: var(--dim); margin-top: 2px; }
+    .g-link .ar { margin-left: auto; color: #B0B8C1; font-weight: 800; flex: none; }
     .g-collapsible { display: none; }
     .g-collapsible.open { display: block; animation: heroRise .4s ease both; }
 
@@ -382,6 +390,15 @@
           <span class="hi">💬</span><b>자주 묻는 질문</b><small>환불·핫스팟·한국번호</small>
         </button>
       </div>
+    </section>
+
+    <!-- 📚 따로 만든 가이드 페이지 바로 가기 (2026-12-30) -->
+    <section class="g-links">
+      <div class="g-links-t">상황별 가이드</div>
+      <a class="g-link" href="guide/activating"><span class="li">✈️</span><span><b>출국 전 ‘활성화 중’이 떠요</b><small>한국에서 설치했을 때 — 고장이 아니에요</small></span><span class="ar">›</span></a>
+      <a class="g-link" href="guide/setup-check"><span class="li">📶</span><span><b>도착했는데 데이터가 안 돼요</b><small>아이폰·갤럭시 설정 화면으로 확인</small></span><span class="ar">›</span></a>
+      <a class="g-link" href="guide/dualsim"><span class="li">💬</span><span><b>한국 인증문자 그대로 받기</b><small>듀얼심 5분 설정</small></span><span class="ar">›</span></a>
+      <a class="g-link" href="guide/countries"><span class="li">🌏</span><span><b>나라별 요금제·가격</b><small>61개 나라 한눈에 보기</small></span><span class="ar">›</span></a>
     </section>
 
     <!-- 0. 로미 닥터 1분 진단 -->

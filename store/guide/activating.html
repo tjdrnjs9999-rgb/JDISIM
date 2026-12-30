@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="color-scheme" content="only light">
+<meta name="theme-color" content="#F1690D">
+<meta name="robots" content="index,follow">
+<title>출국 전 eSIM 설치 후 ‘활성화 중’이 떠도 정상 — 설치 확인 방법 | JDISIM</title>
+<link rel="canonical" href="https://jdisim.co.kr/guide/activating">
+<meta name="description" content="한국에서 여행 eSIM을 설치하면 ‘활성화 중’이나 ‘활성화할 수 없음’이 뜰 수 있어요. 고장이 아니에요. 설치가 잘 됐는지 확인하는 법과 도착해서 켜는 법을 알려 드려요.">
+<meta property="og:title" content="출국 전 eSIM 설치 후 ‘활성화 중’이 떠도 정상 — 설치 확인 방법 | JDISIM">
+<meta property="og:description" content="한국에서 여행 eSIM을 설치하면 ‘활성화 중’이나 ‘활성화할 수 없음’이 뜰 수 있어요. 고장이 아니에요. 설치가 잘 됐는지 확인하는 법과 도착해서 켜는 법을 알려 드려요.">
+<meta property="og:image" content="https://jdisim.co.kr/guide/img/sc_i3_1218h.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;800&family=Noto+Sans+KR:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="../sub.css?v=20260715a">
+<style>
+body,.wrap{font-family:'Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;letter-spacing:-.015em}
+.wrap h1{font-family:inherit;font-weight:800;font-size:1.62rem;line-height:1.32;letter-spacing:-.035em}
+.wrap .lead{font-size:1rem;font-weight:500;line-height:1.6;color:#4E5968;margin-bottom:18px}.wrap .lead strong{color:#191F28;font-weight:700}
+.wrap h2{font-family:inherit;font-weight:800;font-size:1.28rem;line-height:1.35;letter-spacing:-.03em;margin:8px 0 4px;border:0;padding:0}
+.sc-sub{font-size:.94rem;color:#6B7684;line-height:1.5;margin:0 0 14px}
+.pick{display:flex;gap:10px;margin:14px 0 4px}.pick a{flex:1;text-align:center;padding:13px 8px;border-radius:12px;border:1px solid #FFD2B8;background:#FFF4EC;color:#B04A06;font-weight:800;text-decoration:none}
+.ask{display:none;margin:26px 0 6px}.ask h2{margin:0 0 14px;text-align:center;font-size:1.35rem}.ask .pick a{padding:26px 8px;font-size:1.12rem;border-radius:18px;letter-spacing:-.02em}.ask .pick a b{display:block;font-size:30px;margin-bottom:6px}
+.js .ask{display:block}.js .dev,.js .common{display:none}.js.d-iphone #dev-iphone,.js.d-galaxy #dev-galaxy,.js.d-iphone .common,.js.d-galaxy .common{display:block}.js.d-iphone .ask,.js.d-galaxy .ask,.js .pick0{display:none}
+.swap{display:none;margin:2px 0 18px;font-size:.9rem}.js.d-iphone .swap,.js.d-galaxy .swap{display:block}.swap a{color:#B04A06;font-weight:700;text-decoration:none}
+.sc{background:#fff;border:1px solid #F0E6DA;border-radius:20px;padding:20px 18px 18px;margin:0 0 14px;box-shadow:0 4px 14px rgba(85,60,40,.05)}
+.sc-h{display:flex;gap:11px;align-items:flex-start}
+.sc-n{flex:none;min-width:30px;height:30px;padding:0 7px;border-radius:15px;background:#F1690D;color:#fff;font-weight:800;font-size:.98rem;display:flex;align-items:center;justify-content:center;margin-top:1px;letter-spacing:0}
+.sc-t{margin:0;font-size:1.12rem;font-weight:800;line-height:1.4;letter-spacing:-.03em;color:#191F28}.sc-t em{font-style:normal;color:#F1690D}
+.sc-d{margin:8px 0 0;font-size:.97rem;line-height:1.62;color:#4E5968;font-weight:400}.sc-d b{color:#191F28;font-weight:700}
+.sc-p{display:inline-block;margin:12px 0 0;background:#F2F4F6;border-radius:9px;padding:6px 11px;font-size:.86rem;font-weight:700;color:#333D4B;line-height:1.4;letter-spacing:-.01em}
+.sc-off{margin:12px 0 0;background:#FFF0EE;border-radius:12px;padding:12px 14px;font-size:.95rem;line-height:1.55;color:#B42318;font-weight:700}.sc-off span{display:block;font-weight:500;color:#7A271A;font-size:.88rem;margin-top:3px}
+.sc-nx{display:block;text-align:center;margin:14px 0 -4px;font-size:.84rem;font-weight:700;color:#8B95A1}
+.sc img{display:block;width:100%;max-width:400px;margin:14px auto 0;border-radius:16px;border:1px solid #E5E8EB}
+.wrap .callout{font-weight:500;line-height:1.65;font-size:.95rem}.wrap .callout strong{font-weight:700}
+.common h2{margin-top:26px}.common p{font-size:.97rem;line-height:1.6;color:#4E5968}
+
+.ph{max-width:340px;margin:14px auto 0;background:#F2F2F7;border:1px solid #E5E8EB;border-radius:22px;padding:14px 12px 16px;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','Pretendard Variable',sans-serif;letter-spacing:-.01em}
+.ph-t{text-align:center;font-weight:600;font-size:.95rem;color:#111;margin:2px 0 12px}
+.ph-g{background:#fff;border-radius:12px;overflow:hidden}
+.ph-r{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 14px;font-size:.93rem;color:#111;border-top:1px solid #ECECF0}.ph-r:first-child{border-top:0}
+.ph-r span{color:#8A8A8E;white-space:nowrap}.ph-r.hl{box-shadow:inset 0 0 0 2.5px #F1690D;border-radius:12px;border-top:0}.ph-r.hl span{color:#F1690D;font-weight:700}
+.ph-en{display:block;font-size:.74rem;color:#8A8A8E;margin-top:1px;font-weight:400}
+.ph-a{max-width:270px;margin:14px auto 0;background:#fff;border:1px solid #E5E8EB;border-radius:16px;padding:18px 16px 12px;text-align:center;box-shadow:0 6px 20px rgba(0,0,0,.08);font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','Pretendard Variable',sans-serif}
+.ph-a b{display:block;font-size:1rem;color:#111;margin-bottom:6px}.ph-a p{margin:0 0 12px;font-size:.84rem;line-height:1.45;color:#3C3C43}
+.ph-a i{display:block;font-style:normal;background:#0A84FF;color:#fff;border-radius:10px;padding:9px 0;font-weight:600;font-size:.95rem;box-shadow:0 0 0 2.5px #fff,0 0 0 5px #F1690D}
+.ok{display:inline-block;background:#E8F7EE;color:#12803C;font-weight:800;border-radius:9px;padding:5px 10px;font-size:.86rem;margin:12px 0 0}
+.tb{width:100%;border-collapse:collapse;margin:12px 0 0;font-size:.92rem}.tb td{padding:9px 6px;border-top:1px solid #F0E6DA;color:#191F28}.tb td:last-child{color:#6B7684;text-align:right}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <a class="brand" href="../mobile.html">🦊 JDISIM</a>
+    <a class="back" href="../mobile.html">← 스토어</a>
+  </div>
+
+  <span class="hero-badge">✈️ 출국 전 설치 확인</span>
+  <h1>한국에서 <span style="white-space:nowrap">‘활성화 중’이 떠도</span> 정상이에요</h1>
+  <p class="lead">여행 eSIM은 <strong>여행지 통신망에서만</strong> 연결돼요. 한국에서는 설치만 해 두고, <strong>도착해서 켜면</strong> 됩니다.</p>
+
+  <section class="sc"><div class="sc-h"><span class="sc-n">1</span><div><h3 class="sc-t">이런 화면이 보여도 <em>고장이 아니에요</em></h3><p class="sc-d">한국에는 이 eSIM이 잡을 통신망이 없어서 나오는 표시예요. <b>기다려도 바뀌지 않으니, 공항에서 붙잡고 계실 필요 없어요.</b></p></div></div>
+    <span class="sc-p">설정 → 셀룰러 → 새로 설치한 eSIM</span>
+    <div class="ph"><div class="ph-t">새로 설치한 eSIM</div><div class="ph-g">
+      <div class="ph-r"><div>셀룰러 요금제 레이블</div><span>여행 ›</span></div>
+      <div class="ph-r hl"><div>이 회선 켜기<small class="ph-en">Turn On This Line</small></div><span>활성화 중… ›<small class="ph-en">Activating…</small></span></div>
+    </div></div>
+    <span class="sc-nx">▼ 잠시 뒤 이런 알림이 뜰 수도 있어요</span>
+    <div class="ph-a"><b>eSIM을 활성화할 수 없음<small class="ph-en">Unable to Activate eSIM</small></b><p>eSIM을 활성화할 수 없습니다. 지원이 필요하면 (통신사 이름)에 문의하십시오.</p><i>확인</i></div>
+    <p class="sc-d">「확인」만 누르면 돼요. 알림에 <b>처음 보는 해외 통신사 이름</b>이 나와도 정상이에요. <b>신호 막대가 없거나 「서비스 없음」</b>으로 보이는 것도 같은 이유예요.</p>
+  </section>
+
+  <section class="sc"><div class="sc-h"><span class="sc-n">2</span><div><h3 class="sc-t">목록에 보이면 <em>설치는 끝난 거예요</em></h3><p class="sc-d">아래 화면에 새 eSIM이 한 줄 생겼다면 설치는 잘 된 거예요. 더 하실 일은 없어요.</p></div></div>
+    <span class="sc-p">아이폰: 설정 → 셀룰러 (Settings → Cellular)</span>
+    <span class="sc-p">갤럭시: 설정 → 연결 → SIM 관리자</span>
+    <div class="ph"><div class="ph-t">셀룰러</div><div class="ph-g">
+      <div class="ph-r"><div>메인<small class="ph-en">한국 번호</small></div><span>켬 ›</span></div>
+      <div class="ph-r hl"><div>여행<small class="ph-en">새로 설치한 eSIM</small></div><span>끔 ›</span></div>
+    </div></div>
+    <span class="ok">✓ 이렇게 한 줄이 보이면 설치 완료</span>
+  </section>
+
+  <section class="sc"><div class="sc-h"><span class="sc-n">3</span><div><h3 class="sc-t">출국 전에는 <em>꺼 두세요</em></h3><p class="sc-d">새로 설치한 eSIM에 들어가 <b>「이 회선 켜기」를 꺼 주세요.</b> 꺼 두어도 eSIM은 그대로 남아 있어요.</p></div></div>
+    <span class="sc-p">설정 → 셀룰러 → 새로 설치한 eSIM → 이 회선 켜기 끄기</span>
+  </section>
+
+  <section class="sc"><div class="sc-h"><span class="sc-n">4</span><div><h3 class="sc-t">도착하면 <em>두 개만 켜세요</em></h3><p class="sc-d">비행기에서 내린 뒤 <b>「이 회선 켜기」</b>와 <b>「데이터 로밍」</b>을 켜 주세요. 연결까지 1~3분 걸릴 수 있어요.</p></div></div>
+    <span class="sc-p">설정 → 셀룰러 → 새로 설치한 eSIM</span>
+    <a class="cta ghost" href="setup-check.html" style="margin-top:14px">도착 후 설정 화면 보기</a>
+  </section>
+
+  <div class="callout">⚠️ 꼭 지켜 주세요<br>
+  • 설치한 eSIM은 <strong>절대 삭제하지 마세요.</strong> 지우면 다시 설치하지 못할 수 있어요.<br>
+  • ‘활성화 중’이 안 바뀐다고 <strong>QR을 다시 찍거나 다시 설치하지 마세요.</strong><br>
+  • 폰 기종·버전에 따라 메뉴 이름이 조금 다를 수 있어요.</div>
+
+  <h2>폰이 영어로 되어 있다면</h2>
+  <table class="tb">
+    <tr><td>셀룰러</td><td>Cellular</td></tr>
+    <tr><td>이 회선 켜기</td><td>Turn On This Line</td></tr>
+    <tr><td>활성화 중…</td><td>Activating…</td></tr>
+    <tr><td>eSIM을 활성화할 수 없음</td><td>Unable to Activate eSIM</td></tr>
+    <tr><td>데이터 로밍</td><td>Data Roaming</td></tr>
+    <tr><td>설정 → 일반 → 정보</td><td>Settings → General → About</td></tr>
+  </table>
+
+  <h2 style="margin-top:26px">그래도 걱정되면</h2>
+  <p style="font-size:.97rem;line-height:1.6;color:#4E5968"><b>설정 → 셀룰러</b> 화면을 캡처해서 카카오톡 상담으로 보내 주세요. 설치가 됐는지 바로 확인해 드려요.</p>
+  <a class="cta" href="https://pf.kakao.com/_GSixcn/chat" target="_blank" rel="noopener">카카오톡 상담하기</a>
+</div>
+<script src="/jd-visit.js?v=20261230a" defer></script>
+</body>
+</html>
