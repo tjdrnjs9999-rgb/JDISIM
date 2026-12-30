@@ -39,6 +39,7 @@ window.jdSearch = (function () {
   }
   function match(country, category, carriers, query) {
     var q = String(query || '').trim().toLowerCase();
+    try { if (q && window.JDI18N && window.JDI18N.toKo) q = String(window.JDI18N.toKo(q)).toLowerCase(); } catch (e) { /* 번역 엔진 없으면 그대로 */ }
     if (!q) return { s: 0, hit: '', pack: false, n: 1 };
     var p = parse(country);
     var base = { hit: '', pack: p.pack, n: p.n };
