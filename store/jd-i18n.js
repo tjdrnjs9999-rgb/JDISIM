@@ -5,21 +5,40 @@
    · 번역 못 한 문장은 한국어 그대로 둠. 빠진 문장 목록 = JDI18N.missing() */
 (function () {
   'use strict';
-  var SUPPORTED = { en: 1 };
-  var VER = '20261231a';
+  var SUPPORTED = { en: 1, ja: 1, zh: 1, tw: 1, vi: 1, th: 1, es: 1 };   // zh = 간체, tw = 번체
+  // 접속 나라 → 언어 (2026-12-31 사장님 "각 나라 ip로 들어오면 그 나라 언어로"). 표에 없는 나라는 영어
+  var GEO = { JP: 'ja', CN: 'zh', TW: 'tw', HK: 'tw', MO: 'tw', VN: 'vi', TH: 'th',
+    ES: 'es', MX: 'es', AR: 'es', CO: 'es', CL: 'es', PE: 'es', EC: 'es', VE: 'es', GT: 'es', CU: 'es', BO: 'es', DO: 'es', HN: 'es', PY: 'es', SV: 'es', NI: 'es', CR: 'es', PA: 'es', UY: 'es', PR: 'es' };
+  var HTMLLANG = { zh: 'zh-Hans', tw: 'zh-Hant' };
+  var VER = '20261231b';
+  var needGeo = false;
+  function fromTag(tag) {   // 브라우저 언어 표기 → 우리 사전 이름
+    tag = String(tag || '').toLowerCase();
+    if (/^zh/.test(tag)) return /tw|hk|mo|hant/.test(tag) ? 'tw' : 'zh';
+    var two = tag.slice(0, 2);
+    return (two !== 'tw' && two !== 'zh' && SUPPORTED[two]) ? two : null;
+  }
   function pick() {
     // 검색 로봇·미리보기 수집기는 영어 브라우저로 들어온다 — 한국어 원문 그대로 보여 검색 순위에 영향이 없게 한다
     try { if (/bot\b|bot\/|crawl|spider|slurp|yeti|daum|inspectiontool|mediapartners|facebookexternalhit|kakaotalk-scrap|lighthouse|headless|whatsapp|telegram|prerender/i.test(navigator.userAgent || '')) return 'ko'; } catch (e) {}
     var q = null, ls = null;
     try { q = (location.search.match(/[?&]lang=([a-zA-Z-]{2,7})/) || [])[1]; } catch (e) {}
-    if (q) { q = q.toLowerCase().slice(0, 2); try { localStorage.setItem('jd_lang', q); } catch (e) {} }
+    if (q) { q = q.toLowerCase(); q = (q === 'ko' || q === 'tw') ? q : (fromTag(q) || 'en'); try { localStorage.setItem('jd_lang', q); } catch (e) {} }
     try { ls = localStorage.getItem('jd_lang'); } catch (e) {}
     if (ls === 'ko') return 'ko';
     if (ls && SUPPORTED[ls]) return ls;
+    // 1) 한국어 브라우저는 어디서 접속해도 한국어 (해외에 나가 있는 우리 손님)
     var langs = (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || 'ko']);
     for (var i = 0; i < langs.length; i++) if (/^ko\b/i.test(String(langs[i]))) return 'ko';
-    var first = String(langs[0] || 'en').toLowerCase().slice(0, 2);
-    return SUPPORTED[first] ? first : 'en';
+    // 2) 브라우저 언어가 우리가 가진 언어(영어 제외)면 그 언어
+    var first = fromTag(langs[0]);
+    if (first && first !== 'en') return first;
+    // 3) 영어·그 밖의 브라우저 → 접속 나라의 언어, 없으면 영어
+    var cc = null;
+    try { cc = localStorage.getItem('jd_geo'); } catch (e) {}
+    if (cc) return GEO[cc] || 'en';
+    needGeo = true;
+    return 'en';
   }
   var lang = pick();
   window.JD_LANG = lang;
@@ -27,12 +46,12 @@
 
   var HAN = /[가-힣]/, D = null, miss = {}, last = new WeakMap(), ready = false;
   var root = document.documentElement;
-  root.lang = lang; root.classList.add('jd-i18n-wait');
+  root.lang = HTMLLANG[lang] || lang; root.classList.add('jd-i18n-wait');
   var st = document.createElement('style');
   st.textContent = 'html.jd-i18n-wait body{visibility:hidden}#jdLangPill{position:fixed;right:10px;top:74px;z-index:2147483000;font:600 11px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:rgba(25,31,40,.72);color:#fff;border:0;border-radius:999px;padding:7px 10px;cursor:pointer}@media(min-width:900px){#jdLangPill{top:auto;bottom:18px;right:auto;left:18px;font-size:12px;padding:9px 13px}}';
   (document.head || root).appendChild(st);
   var unhide = function () { root.classList.remove('jd-i18n-wait'); };
-  setTimeout(unhide, 2500);   // 사전이 늦어도 화면은 보이게
+  setTimeout(unhide, 3000);   // 사전이 늦어도 화면은 보이게
 
   function norm(s) { return String(s).replace(/\s+/g, ' ').trim(); }
   function fill(tpl, nums) { var i = 0; return tpl.replace(/#(\d)?/g, function (m, d) { return d ? (nums[+d - 1] != null ? nums[+d - 1] : m) : (nums[i] != null ? nums[i++] : m); }); }
@@ -166,15 +185,24 @@
     b.onclick = function () { try { localStorage.setItem('jd_lang', 'ko'); } catch (e) {} location.href = location.pathname + location.search.replace(/([?&])lang=[^&]*&?/, '$1').replace(/[?&]$/, '') + location.hash; };
     document.body.appendChild(b);
   }
+  var BASE = (document.currentScript && document.currentScript.src) ? document.currentScript.src.replace(/jd-i18n\.js.*$/, '') : '/';   // 나중에(접속 나라 확인 뒤) 불러도 주소를 알 수 있게 지금 잡아 둠
   function load() {
-    var base = (document.currentScript && document.currentScript.src) ? document.currentScript.src.replace(/jd-i18n\.js.*$/, '') : '/';
+    var base = BASE;
     var s = document.createElement('script'); s.src = base + 'i18n/' + lang + '.js?v=' + VER; s.async = true;
     var go = function () { if (ready) return; if (document.body) start(); else document.addEventListener('DOMContentLoaded', start); };
     s.onload = function () { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go(); };
     s.onerror = unhide;
     (document.head || root).appendChild(s);
   }
-  var cur = document.currentScript;
   window.JDI18N = { lang: lang, t: t, apply: function (n) { if (ready) walk(n || document.body); }, missing: function () { return Object.keys(miss); }, toKo: toKo };
-  load();
+  // 접속 나라를 아직 모르면 한 번 물어보고(1.5초 안에 답이 없으면 영어로) 사전을 받는다. 답은 기억해 두어 다음부터는 묻지 않는다
+  if (needGeo && window.fetch) {
+    var gone = false, go2 = function (c) {
+      if (gone) return; gone = true;
+      if (c) { try { localStorage.setItem('jd_geo', c); } catch (e) {} if (GEO[c]) { lang = GEO[c]; window.JD_LANG = lang; window.JDI18N.lang = lang; root.lang = HTMLLANG[lang] || lang; } }
+      load();
+    };
+    setTimeout(function () { go2(null); }, 1500);
+    try { fetch('https://jdisim-proxy.vercel.app/api/jdios?fn=geo').then(function (r) { return r.json(); }).then(function (j) { go2(String((j && j.c) || '').toUpperCase().slice(0, 2) || null); }).catch(function () { go2(null); }); } catch (e) { go2(null); }
+  } else load();
 })();
