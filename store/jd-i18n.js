@@ -6,7 +6,7 @@
 (function () {
   'use strict';
   var SUPPORTED = { en: 1 };
-  var VER = '20261230a';
+  var VER = '20261231a';
   function pick() {
     // 검색 로봇·미리보기 수집기는 영어 브라우저로 들어온다 — 한국어 원문 그대로 보여 검색 순위에 영향이 없게 한다
     try { if (/bot\b|bot\/|crawl|spider|slurp|yeti|daum|inspectiontool|mediapartners|facebookexternalhit|kakaotalk-scrap|lighthouse|headless|whatsapp|telegram|prerender/i.test(navigator.userAgent || '')) return 'ko'; } catch (e) {}
