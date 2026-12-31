@@ -135,6 +135,8 @@
         if (view && !done.view) { done.view = 1; once('jd_v_ev_view', { t: 'ev', e: 'view', r: attr() }); }
         if (co && !done.co) { done.co = 1; once('jd_v_ev_co', { t: 'ev', e: 'co', r: attr() }); }
         if (paid && !done.paid) { done.paid = 1; once('jd_v_ev_paid', { t: 'ev', e: 'paid', r: attr() }); }
+        var card = co && (window.selectedPayMethod === 'card' || window.__payMethod === 'card');   // 결제 화면에서 카드 결제를 고름
+        if (card && !done.card) { done.card = 1; once('jd_v_ev_card', { t: 'ev', e: 'card', r: attr() }); }
       } catch (e) {}
     }, 1000);
   } catch (e) {}
