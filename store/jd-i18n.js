@@ -10,7 +10,7 @@
   var GEO = { JP: 'ja', CN: 'zh', TW: 'tw', HK: 'tw', MO: 'tw', VN: 'vi', TH: 'th',
     ES: 'es', MX: 'es', AR: 'es', CO: 'es', CL: 'es', PE: 'es', EC: 'es', VE: 'es', GT: 'es', CU: 'es', BO: 'es', DO: 'es', HN: 'es', PY: 'es', SV: 'es', NI: 'es', CR: 'es', PA: 'es', UY: 'es', PR: 'es' };
   var HTMLLANG = { zh: 'zh-Hans', tw: 'zh-Hant' };
-  var VER = '20261231b';
+  var VER = '20261231c';
   var needGeo = false;
   function fromTag(tag) {   // 브라우저 언어 표기 → 우리 사전 이름
     tag = String(tag || '').toLowerCase();
